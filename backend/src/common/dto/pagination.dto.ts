@@ -1,17 +1,22 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, Min } from 'class-validator';
 
 /** 分頁查詢 */
 export class PageQueryDto {
   // 目前頁數
   @ApiPropertyOptional({ type: Number, default: 1 })
+  @Type(() => Number)
+  @IsInt()
   @Min(1)
-  page: number;
+  page: number = 1;
 
   // 每頁資料數量
   @ApiPropertyOptional({ type: Number, default: 20 })
+  @Type(() => Number)
+  @IsInt()
   @Min(1)
-  limit: number;
+  limit: number = 20;
 }
 
 /** 分頁回傳 */

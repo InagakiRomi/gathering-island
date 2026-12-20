@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -6,6 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import config from './config/mikro-orm.config.js';
+import { MikroORM } from '@mikro-orm/core';
+import { AdminSeeder } from './seeders/admin.seeder.js';
 
 @Module({
   imports: [
@@ -23,4 +25,11 @@ import config from './config/mikro-orm.config.js';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements OnApplicationBootstrap {
+  constructor(private readonly orm: MikroORM) {}
+
+  /** 應用程式啟動時建立初始資料 */
+  async onApplicationBootstrap(): Promise<void> {
+    await this.orm.seeder.seed(AdminSeeder);
+  }
+}

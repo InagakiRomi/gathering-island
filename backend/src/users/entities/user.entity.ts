@@ -5,6 +5,7 @@ import {
   Enum,
 } from '@mikro-orm/decorators/legacy';
 import { UserRole } from '../enums/user-role.enum.js';
+import type { Opt } from '@mikro-orm/core';
 
 @Entity({ tableName: 'user', comment: '使用者' })
 export class User {
@@ -24,8 +25,8 @@ export class User {
   role: UserRole = UserRole.USER;
 
   @Property({ comment: '帳號建立時間' })
-  createdAt = new Date();
+  createdAt: Opt<Date> = new Date();
 
   @Property({ comment: '帳號最後更新時間', onUpdate: () => new Date() })
-  updatedAt = new Date();
+  updatedAt: Opt<Date> = new Date();
 }
