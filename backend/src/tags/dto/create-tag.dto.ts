@@ -1,10 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsNotEmpty, IsString } from 'class-validator';
 
-/** 建立標籤 DTO */
 export class CreateTagDto {
-  /** 標籤名稱 */
-  @ApiProperty({ type: String, description: '標籤名稱' })
+  @ApiProperty({ example: '桌遊' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
   @IsNotEmpty()
-  tagName: string;
+  tagName!: string;
 }

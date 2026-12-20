@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { TagsController } from './tags.controller';
-import { TagsService } from './tags.service';
-import { Tag } from './entities/tag.entity';
+import { Tag } from './entities/tag.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { TagsController } from './tags.controller.js';
+import { TagsService } from './tags.service.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
-  imports: [MikroOrmModule.forFeature({ entities: [Tag] })],
+  imports: [MikroOrmModule.forFeature([Tag, User]), AuthModule],
   controllers: [TagsController],
   providers: [TagsService],
   exports: [TagsService],

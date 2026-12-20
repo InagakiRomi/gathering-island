@@ -1,130 +1,80 @@
+import { Collection } from '@mikro-orm/core';
+import type { Opt } from '@mikro-orm/core';
 import {
-  Collection,
   Entity,
+  Enum,
   ManyToMany,
   PrimaryKey,
   Property,
-} from '@mikro-orm/core';
-import { GatheringStatus } from '../enum/gathering.status';
-import { GatheringType } from '../enum/gathering.type';
-import dayjs from 'dayjs';
-import { Tag } from '../../tags/entities/tag.entity';
-import { DateUtil } from '../../common/utils/date.util';
+} from '@mikro-orm/decorators/legacy';
+import { GatheringStatus } from '../enums/gathering-status.enum.js';
+import { GatheringType } from '../enums/gathering-type.enum.js';
+import { Tag } from '../../tags/entities/tag.entity.js';
 
-/** 聚會 Entity */
-@Entity()
+@Entity({ tableName: 'gathering', comment: '聚會' })
 export class Gathering {
-  /** 主鍵 id */
-  @PrimaryKey({ autoincrement: true })
-  id?: number;
+  @PrimaryKey({ comment: '聚會ID' })
+  id!: number;
 
-  /** 擁有者 id */
-  @Property()
-  userId: number;
+  @Property({ comment: '建立者ID', index: true })
+  userId!: number;
 
-  /** 標題 */
-  @Property()
-  title: string;
+  @Property({ comment: '聚會標題' })
+  title!: string;
 
-  /** 活動描述 */
-  @Property({ default: '' })
-  description: string;
+  @Property({ comment: '聚會描述', default: '' })
+  description: string = '';
 
-  /** 活動地點 */
-  @Property()
-  location: string;
+  @Property({ comment: '聚會地點' })
+  location!: string;
 
-  /** 參加人數 */
-  @Property()
-  participantNumbers: number;
+  @Property({ comment: '報名人數上限' })
+  participantNumbers!: number;
 
-  /** 活動費用 */
-  @Property()
-  price: number;
+  @Property({ comment: '聚會費用', type: 'double' })
+  price!: number;
 
-  /** 結束狀態 */
-  @Property({ default: GatheringStatus.OPEN })
-  status: GatheringStatus;
+  @Enum({ items: GatheringStatus, comment: '聚會狀態' })
+  status: GatheringStatus = GatheringStatus.OPEN;
 
-  /** 聚會分類 */
-  @Property({ default: GatheringType.PARTY })
-  type: GatheringType;
+  @Enum({ items: GatheringType, comment: '聚會分類' })
+  type: GatheringType = GatheringType.PARTY;
 
-  /** 活動日期 */
-  @Property({ defaultRaw: `'2099-12-25 00:00:00'` })
-  startTime: Date;
+  @Property({ comment: '活動開始時間', index: true })
+  startTime!: Date;
 
-  /** 報名截止日期 */
-  @Property({ defaultRaw: `'2099-12-31 23:59:59'` })
-  deadline: Date;
+  @Property({ comment: '報名截止時間', type: 'datetime', nullable: true })
+  deadline: Date | null = null;
 
-  /** 標籤 */
-  @ManyToMany(() => Tag, (tag) => tag.gatherings, { owner: true, eager: true })
+  @ManyToMany(() => Tag, (tag) => tag.gatherings, { owner: true })
   tags = new Collection<Tag>(this);
 
-  /** 封存 */
-  @Property({ default: false })
-  isArchived: boolean;
+  @Property({ comment: '是否封存', default: false })
+  isArchived: boolean = false;
 
-  /** 創建日期 */
-  @Property()
-  createdAt: Date = DateUtil.nowUTC();
+  @Property({ comment: '建立時間' })
+  createdAt: Opt<Date> = new Date();
 
-  /** 最後更新日期 */
-  @Property({
-    comment: '更新時間',
-    onUpdate: () => DateUtil.nowUTC(),
-    index: true,
-  })
-  updatedAt: Date = DateUtil.nowUTC();
+  @Property({ comment: '最後更新時間', onUpdate: () => new Date() })
+  updatedAt: Opt<Date> = new Date();
 
-  /**
-   * 根據當前時間計算聚會狀態
-   * - deadline 之前：OPEN
-   * - deadline 和 startTime 之間：UPCOMING
-   * - 過了 startTime 之後：CLOSED
-   *
-   * @param {Date} now 當前時間（可選，預設為現在）
-   * @returns {GatheringStatus} 計算後的狀態
-   */
-  calculateStatus(now: Date = new Date()): GatheringStatus {
-    const currentTime = dayjs(now);
-    const deadlineTime = dayjs(this.deadline);
-    const startTime = dayjs(this.startTime);
-
-    // 如果已經過了 startTime，狀態為 CLOSED
-    if (currentTime.isAfter(startTime)) {
+  /** 依據聚會時間、報名截止時間及手動關閉狀態，計算目前聚會狀態 */
+  calculateStatus(now = new Date()): GatheringStatus {
+    // 已封存、手動關閉或已到達聚會開始時間：已關閉
+    if (
+      this.isArchived ||
+      this.status === GatheringStatus.CLOSED ||
+      this.startTime <= now
+    ) {
       return GatheringStatus.CLOSED;
     }
 
-    // 如果已經過了 deadline 但還沒到 startTime，狀態為 UPCOMING
-    if (currentTime.isAfter(deadlineTime) || currentTime.isSame(deadlineTime)) {
+    // 已達報名截止時間，但聚會尚未開始：即將舉行
+    if (this.deadline !== null && this.deadline <= now) {
       return GatheringStatus.UPCOMING;
     }
 
-    // 如果還沒到 deadline，狀態為 OPEN
+    // 尚未截止報名或未設定報名截止時間：開放報名
     return GatheringStatus.OPEN;
-  }
-
-  /** 自定義 JSON 輸出格式 */
-  toJSON() {
-    return {
-      id: this.id,
-      userId: this.userId,
-      title: this.title,
-      description: this.description,
-      location: this.location,
-      participantNumbers: this.participantNumbers,
-      price: this.price,
-      type: this.type,
-      status: this.status,
-      isArchived: this.isArchived,
-      startTime: DateUtil.toAppTimezone(this.startTime),
-      deadline: DateUtil.toAppTimezone(this.deadline),
-      createdAt: DateUtil.toAppTimezone(this.createdAt),
-      updatedAt: DateUtil.toAppTimezone(this.updatedAt),
-      // Tag 只回傳名稱
-      tags: this.tags.getItems().map((tag) => tag.tagName),
-    };
   }
 }

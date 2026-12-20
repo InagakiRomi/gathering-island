@@ -2,6 +2,8 @@ import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { GatheringsModule } from './gatherings/gatherings.module.js';
+import { TagsModule } from './tags/tags.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
@@ -17,6 +19,8 @@ import { AdminSeeder } from './seeders/admin.seeder.js';
     }),
     UsersModule,
     AuthModule,
+    GatheringsModule,
+    TagsModule,
   ],
   providers: [
     {

@@ -1,12 +1,5 @@
-import { applyDecorators, INestApplication, Type } from '@nestjs/common';
-import {
-  ApiExtraModels,
-  ApiOkResponse,
-  DocumentBuilder,
-  getSchemaPath,
-  SwaggerModule,
-} from '@nestjs/swagger';
-import { PageResponseDto } from '../common/dto/pagination.dto.js';
+import { INestApplication } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export function setupSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
@@ -18,29 +11,4 @@ export function setupSwagger(app: INestApplication): void {
   const document = SwaggerModule.createDocument(app, config);
 
   SwaggerModule.setup('api', app, document);
-}
-
-/** 共用Swagger分頁回傳格式 */
-export function ApiPageResponse<T>(model: Type<T>) {
-  return applyDecorators(
-    ApiExtraModels(PageResponseDto, model),
-    ApiOkResponse({
-      schema: {
-        allOf: [
-          { $ref: getSchemaPath(PageResponseDto) },
-          {
-            required: ['items', 'page', 'limit', 'total'],
-            properties: {
-              items: {
-                type: 'array',
-                items: {
-                  $ref: getSchemaPath(model),
-                },
-              },
-            },
-          },
-        ],
-      },
-    }),
-  );
 }

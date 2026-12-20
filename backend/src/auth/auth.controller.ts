@@ -1,11 +1,5 @@
 import { Body, Controller, Post, HttpCode, HttpStatus } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiBody,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
 
 import { AuthService } from './auth.service.js';
 import { RegisterRequestDto } from './dto/register-request.dto.js';
@@ -19,7 +13,6 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: '註冊' })
-  @ApiCreatedResponse({ type: AuthResponseDto })
   register(@Body() dto: RegisterRequestDto): Promise<AuthResponseDto> {
     return this.authService.register(dto);
   }
@@ -46,7 +39,6 @@ export class AuthController {
       },
     },
   })
-  @ApiOkResponse({ type: AuthResponseDto })
   login(@Body() dto: LoginRequestDto): Promise<AuthResponseDto> {
     return this.authService.login(dto);
   }

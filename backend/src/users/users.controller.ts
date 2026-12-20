@@ -12,7 +12,6 @@ import {
   ApiTags,
   ApiOperation,
   ApiBearerAuth,
-  ApiOkResponse,
   ApiQuery,
 } from '@nestjs/swagger';
 import { UsersService } from './users.service.js';
@@ -23,7 +22,6 @@ import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../auth/guards/auth.guard.js';
 import { Roles, RolesGuard } from '../auth/guards/roles.guard.js';
-import { ApiPageResponse } from '../config/swagger.config.js';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -36,7 +34,6 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '取得使用者清單（管理員）' })
-  @ApiPageResponse(UserResponseDto)
   getUsers(
     @Query() query: PageQueryDto,
   ): Promise<PageResponseDto<UserResponseDto>> {
@@ -46,7 +43,6 @@ export class UsersController {
   @Get('detail')
   @ApiOperation({ summary: '查詢指定使用者資料' })
   @ApiQuery({ name: 'id', type: Number, example: 1 })
-  @ApiOkResponse({ type: UserResponseDto })
   getUserById(
     @Query('id', ParseIntPipe) id: number,
     @Req() req: AuthenticatedRequest,
@@ -56,7 +52,6 @@ export class UsersController {
 
   @Patch('me')
   @ApiOperation({ summary: '修改個人資料' })
-  @ApiOkResponse({ type: UserResponseDto })
   updateMe(
     @Req() req: AuthenticatedRequest,
     @Body() dto: UpdateUserDto,
