@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
-import { User } from './entities/user.entity';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { GatheringsModule } from '../gatherings/gatherings.module';
+
+import { UsersController } from './users.controller.js';
+import { UsersService } from './users.service.js';
+import { User } from './entities/user.entity.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
-  imports: [MikroOrmModule.forFeature({ entities: [User] }), GatheringsModule],
-  providers: [UsersService],
+  imports: [MikroOrmModule.forFeature([User]), AuthModule],
   controllers: [UsersController],
-  exports: [UsersService],
+  providers: [UsersService],
 })
 export class UsersModule {}

@@ -1,33 +1,26 @@
 import { Module } from '@nestjs/common';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { UsersModule } from 'src/users/users.module';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { JwtConfigHelper } from './strategies/jwt-config.helper';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { User } from '../users/entities/user.entity.js';
+import { jwtConfig } from '../config/jwt.config.js';
 
 @Module({
   imports: [
-    ConfigModule,
-    UsersModule,
-    PassportModule.register({ defaultStrategy: 'jwt' }), // 註冊 Passport 模組，並設定預設策略為 'jwt'
+    MikroOrmModule.forFeature([User]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get('JWT_ACCESS_SECRET'),
-        signOptions: {
-          expiresIn: configService.get('JWT_ACCESS_EXPIRES'),
-        },
-      }),
+      useFactory: jwtConfig,
     }),
   ],
-
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtConfigHelper],
-  exports: [JwtConfigHelper],
+  providers: [AuthService, AuthGuard, RolesGuard],
+  exports: [AuthGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}
