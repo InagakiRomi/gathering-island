@@ -11,6 +11,7 @@ import config from './config/mikro-orm.config.js';
 import { MikroORM } from '@mikro-orm/core';
 import { AdminSeeder } from './seeders/admin.seeder.js';
 import { DatabaseSeeder } from './seeders/database.seeder.js';
+import { GatheringsService } from './gatherings/gatherings.service.js';
 
 @Module({
   imports: [
@@ -31,7 +32,10 @@ import { DatabaseSeeder } from './seeders/database.seeder.js';
   ],
 })
 export class AppModule implements OnApplicationBootstrap {
-  constructor(private readonly orm: MikroORM) {}
+  constructor(
+    private readonly orm: MikroORM,
+    private readonly gatheringsService: GatheringsService,
+  ) {}
 
   /** 應用程式啟動時建立初始資料 */
   async onApplicationBootstrap(): Promise<void> {
@@ -41,5 +45,8 @@ export class AppModule implements OnApplicationBootstrap {
     // 建立初始資料
     await this.orm.seeder.seed(DatabaseSeeder);
     await this.orm.seeder.seed(AdminSeeder);
+
+    // 更新聚會狀態
+    await this.gatheringsService.updateGatheringStatuses();
   }
 }

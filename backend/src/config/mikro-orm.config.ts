@@ -21,5 +21,5 @@ export default defineConfig({
   },
 
   // 顯示SQL執行紀錄
-  debug: true,
+  debug: false,
 });
