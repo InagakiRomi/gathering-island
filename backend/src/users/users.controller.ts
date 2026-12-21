@@ -3,7 +3,6 @@ import {
   Controller,
   Get,
   Patch,
-  ParseIntPipe,
   Query,
   Req,
   UseGuards,
@@ -44,7 +43,7 @@ export class UsersController {
   @ApiOperation({ summary: '查詢指定使用者資料' })
   @ApiQuery({ name: 'id', type: Number, example: 1 })
   getUserById(
-    @Query('id', ParseIntPipe) id: number,
+    @Query('id') id: number,
     @Req() req: AuthenticatedRequest,
   ): Promise<UserResponseDto> {
     return this.usersService.getUserById(id, req.user.id, req.user.role);

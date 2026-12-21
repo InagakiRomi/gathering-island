@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   Post,
   Query,
   UseGuards,
@@ -16,7 +15,6 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiNoContentResponse,
-  ApiQuery,
 } from '@nestjs/swagger';
 import { TagsService } from './tags.service.js';
 import { CreateTagDto } from './dto/create-tag.dto.js';
@@ -43,20 +41,10 @@ export class TagsController {
     return this.tagsService.getTags(query);
   }
 
-  @Get('name')
-  @ApiOperation({ summary: '依標籤名稱查詢ID' })
-  @ApiQuery({ name: 'tagName', type: String, example: '桌遊' })
-  getTagIdByName(
-    @Query('tagName') tagName: string,
-  ): Promise<{ tagId: number }> {
-    return this.tagsService.getTagIdByName(tagName);
-  }
-
-  /** 取得既有標籤或新增標籤 */
   @Post()
-  @ApiOperation({ summary: '取得既有標籤或新增標籤' })
-  findOrCreateTag(@Body() dto: CreateTagDto): Promise<TagResponseDto> {
-    return this.tagsService.findOrCreateTag(dto);
+  @ApiOperation({ summary: '批次取得既有標籤或新增標籤' })
+  findOrCreateTags(@Body() dto: CreateTagDto): Promise<TagResponseDto[]> {
+    return this.tagsService.findOrCreateTags(dto.tagNames);
   }
 
   @Delete(':id')
@@ -65,7 +53,7 @@ export class TagsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: '刪除標籤（管理員）' })
   @ApiNoContentResponse()
-  deleteTag(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  deleteTag(@Param('id') id: number): Promise<void> {
     return this.tagsService.deleteTag(id);
   }
 }

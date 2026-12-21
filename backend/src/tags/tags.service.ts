@@ -83,45 +83,28 @@ export class TagsService {
     };
   }
 
-  /** 依標籤名稱查詢ID */
-  async getTagIdByName(tagName: string): Promise<{ tagId: number }> {
-    // 驗證標籤名稱並移除前後空白
-    const name = this.validateTagName(tagName);
+  /** 批次取得既有標籤或新增標籤 */
+  async findOrCreateTags(
+    tagNames: string[],
+    em: EntityManager = this.em,
+  ): Promise<Tag[]> {
+    // 驗證標籤名稱並移除重複項目
+    const names = [
+      ...new Set(tagNames.map((name) => this.validateTagName(name))),
+    ];
 
-    // 依標籤名稱查詢資料
-    const tag = await this.tagRepository.findOne({
-      tagName: name,
-    });
+    // 無標籤時回傳空陣列
+    if (names.length === 0) return [];
 
-    // 確認標籤是否存在
-    if (!tag) {
-      throw new NotFoundException('標籤不存在');
-    }
-
-    // 回傳標籤ID
-    return { tagId: tag.id };
-  }
-
-  /** 取得既有標籤或新增標籤 */
-  async findOrCreateTag(dto: CreateTagDto): Promise<TagResponseDto> {
-    // 驗證標籤名稱並移除前後空白
-    const tagName = this.validateTagName(dto.tagName);
-
-    // 新增標籤，若名稱已存在則保留原資料
-    const tag = await this.em.upsert(
+    // 批次新增標籤，若名稱已存在則保留原資料
+    return em.upsertMany(
       Tag,
-      { tagName },
+      names.map((tagName) => ({ tagName })),
       {
         onConflictFields: ['tagName'],
         onConflictAction: 'ignore',
       },
     );
-
-    // 回傳標籤資料
-    return {
-      id: tag.id,
-      tagName: tag.tagName,
-    };
   }
 
   /** 刪除未被聚會引用的標籤 */
