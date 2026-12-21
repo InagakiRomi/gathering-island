@@ -27,7 +27,7 @@ export class AuthController {
       user: {
         summary: '一般會員',
         value: {
-          email: 'test@test.com',
+          email: 'romi@test.com',
           password: '123',
         },
       },

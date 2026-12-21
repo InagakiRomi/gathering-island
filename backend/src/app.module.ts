@@ -10,6 +10,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import config from './config/mikro-orm.config.js';
 import { MikroORM } from '@mikro-orm/core';
 import { AdminSeeder } from './seeders/admin.seeder.js';
+import { DatabaseSeeder } from './seeders/database.seeder.js';
 
 @Module({
   imports: [
@@ -34,6 +35,11 @@ export class AppModule implements OnApplicationBootstrap {
 
   /** 應用程式啟動時建立初始資料 */
   async onApplicationBootstrap(): Promise<void> {
+    // 更新資料庫結構
+    await this.orm.schema.update({ safe: true });
+
+    // 建立初始資料
+    await this.orm.seeder.seed(DatabaseSeeder);
     await this.orm.seeder.seed(AdminSeeder);
   }
 }
