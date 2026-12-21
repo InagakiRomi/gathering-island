@@ -1,71 +1,147 @@
-# Gathering Island Backend
+# Gathering Island — Backend
 
-**Gathering Island（聚會島）** 是一套支援「舉辦、搜尋、報名」線下聚會活動的後端服務。以 **NestJS + TypeScript** 實作，對前端或第三方客戶端提供 REST API：一般使用者可管理自己的活動與報名；主辦者可檢視報名狀況；管理員則可維運帳號、角色與大量資料檢核。
+聚會揪團與活動報名系統，讓使用者建立聚會、搜尋感興趣的活動、報名或取消報名，並透過活動分類與自訂標籤管理聚會資訊。後端以 REST API 提供前端整合使用。
 
-線上 API 文件見 [Swagger](https://gathering-island.onrender.com/api)。
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/Framework-NestJS-E0234E?logo=nestjs)
+![MikroORM](https://img.shields.io/badge/ORM-MikroORM-blue)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite)
+![JWT](https://img.shields.io/badge/Auth-JWT-000000)
+![API](https://img.shields.io/badge/API-v1.0-blue)
 
----
+## 專案連結
 
-## 產品能做什麼
+- [Swagger API文件](https://gathering-island.onrender.com/api)
 
-| 面向               | 說明                                                                                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **探索聚會**       | 公開查詢聚會列表與單筆詳情，支援分頁、排序與多條件篩選（狀態、類型、標籤、關鍵字等），方便使用者找到想參加的活動。                             |
-| **主辦與維護**     | 登入後可建立、更新聚會，將活動標記為已結束，或以軟刪除封存／恢復，避免誤刪歷史資料。                                                           |
-| **我的聚會**       | 「我建立的」與「我已參加的」兩類清單，各自支援與公開列表相同的篩選與分頁，方便主辦方與參與者管理行程。                                         |
-| **報名流程**       | 報名與取消報名會檢查活動狀態、截止時間與人數上限；主辦方或管理員可查詢該活動的已報名帳號基本資料，利於現場簽到或聯絡。                         |
-| **跨使用者檢視**   | 可依「指定使用者」查詢其建立的聚會、或已報名參加的聚會；**本人**可查自己，**管理員**可查任意使用者，利於客服與營運盤點。                       |
-| **帳號與個人資料** | 註冊、登入、Refresh 換發 Access Token、登出；登入者可讀取與更新自己的顯示名稱。                                                                |
-| **管理後台能力**   | 管理員可分頁列出使用者、依 ID 查詢／更新名稱、調整角色（含保護最後一位管理員等規則）；標籤可全表列出（含被引用次數）、依條件刪除未使用之標籤。 |
-| **標籤**           | 依名稱查詢標籤 ID、建立標籤（若已存在則回傳既有資料），讓建立聚會時能穩定關聯分類。                                                            |
-| **大量資料檢核**   | 管理員可上傳 `Gathering.xlsx`，由後端解析並以與建立聚會相同的規則驗證每一列，在正式匯入前先行除錯。                                            |
-| **排程與品質**     | 定時任務自動更新聚會狀態；API 層級統一成功與錯誤回應格式（Interceptor + Filter），並以 Swagger 描述端點。                                      |
+## 測試帳號
 
----
+| 角色       | 帳號           | 密碼 |
+| ---------- | -------------- | ---- |
+| 系統管理員 | admin@test.com | 123  |
+| 一般成員   | romi@test.com  | 123  |
 
-## 技術棧
+## 專案功能
 
-- **NestJS**、**MikroORM**、**SQLite**：後端與資料庫
-- **Passport + passport-jwt**：JWT 驗證
-- **bcrypt**：密碼雜湊
-- **class-validator + class-transformer**：DTO 驗證
-- **Joi**：環境變數驗證（`@nestjs/config`）
-- **@nestjs/swagger**：API 文件
-- **@nestjs/schedule**：Cron 排程
-- **xlsx**：Excel 解析
-- **dayjs**：日期處理
-- **Jest**、**supertest**：測試
+| 功能         | 說明                                             |
+| ------------ | ------------------------------------------------ |
+| 會員驗證     | 會員註冊、登入、登出與 Token 更新                |
+| 會員管理     | 個人資料修改、指定會員查詢與管理員會員清單查詢   |
+| 聚會管理     | 聚會新增、修改、查詢與封存（軟刪除）             |
+| 聚會搜尋     | 關鍵字搜尋、分頁、排序與條件篩選                 |
+| 活動分類     | 依聚會類型、活動狀態與標籤篩選                   |
+| 聚會報名     | 報名聚會、取消報名與查詢報名使用者清單           |
+| 個人報名紀錄 | 查詢自己已報名的聚會                             |
+| 標籤管理     | 批次取得既有標籤或新增標籤，管理員查詢與刪除標籤 |
 
----
+## 開發技術與套件
 
-## 身分驗證
+| 類型           | 技術與套件                         |
+| -------------- | ---------------------------------- |
+| 開發語言       | TypeScript                         |
+| 執行環境       | Node.js                            |
+| 後端框架       | NestJS                             |
+| 身分驗證       | JWT、Access Token、Refresh Token   |
+| 資料存取       | MikroORM                           |
+| 資料庫         | SQLite                             |
+| 資料驗證與轉換 | class-validator、class-transformer |
+| API 文件       | OpenAPI 3.0、Swagger UI            |
 
-- `@Public()`：標記無需登入的公開路由（如登入、註冊）
-- `@Roles('admin')`：角色權限控管
-- `@GetUser()`：取得目前登入的使用者
-- 雙 Token 機制（Access + Refresh），Refresh Token 可置於 HttpOnly Cookie（登入／換發時寫入，登出時清除）
+## 系統設計
 
----
+- RESTful API
+- NestJS 模組化架構
+- JWT 身分驗證與 Token 更新機制
+- 角色與權限管理
+- ORM 資料存取
+- DTO 請求資料驗證與轉換
+- 分頁、排序、關鍵字搜尋與條件篩選
+- 聚會封存（Soft Delete）
+- 批次標籤查詢與新增
 
-## 模組與 API 範圍（摘要）
+## 使用者角色
 
-| 模組           | 功能摘要                                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **auth**       | 註冊、登入、Refresh、登出                                                                                                      |
-| **gatherings** | 公開列表與詳情；我的／已參加；建立、更新、軟刪除、恢復、手動結束；報名／取消；主辦或管理員查看參加者；Excel 格式檢查（管理員） |
-| **tags**       | 依名稱查 ID、建立；全列表與刪除（管理員）                                                                                      |
-| **users**      | 目前使用者個人資料與更新名稱；管理員之使用者列表、單筆查詢、更新名稱與角色；依使用者 ID 查詢其建立／參與的聚會（本人或管理員） |
+| 角色       | 說明                                         |
+| ---------- | -------------------------------------------- |
+| 系統管理員 | 管理員專用的會員清單、標籤清單查詢及標籤刪除 |
+| 一般會員   | 個人資料修改、聚會管理、活動搜尋及聚會報名   |
 
-完整路徑與請求格式請以 Swagger 為準。
+## API 一覽
 
----
+### 會員驗證（Auth）
 
-## 快速開始
+| Method | Endpoint         | 說明      |
+| ------ | ---------------- | --------- |
+| POST   | `/auth/register` | 註冊      |
+| POST   | `/auth/login`    | 登入      |
+| POST   | `/auth/refresh`  | 更新Token |
+| POST   | `/auth/logout`   | 登出      |
 
-```bash
-cd backend
-npm install
-npm run start:dev
-```
+### 會員管理（Users）
 
-資料庫遷移與環境變數設定請參閱 [backend/README.md](backend/README.md)。
+| Method | Endpoint        | 說明                     |
+| ------ | --------------- | ------------------------ |
+| GET    | `/users`        | 取得使用者清單（管理員） |
+| GET    | `/users/detail` | 查詢指定使用者資料       |
+| PATCH  | `/users/me`     | 修改個人資料             |
+
+### 聚會管理（Gatherings）
+
+| Method | Endpoint           | 說明               |
+| ------ | ------------------ | ------------------ |
+| GET    | `/gatherings`      | 取得聚會清單       |
+| POST   | `/gatherings`      | 新增聚會           |
+| GET    | `/gatherings/{id}` | 依ID取得聚會資料   |
+| PATCH  | `/gatherings/{id}` | 修改聚會           |
+| DELETE | `/gatherings/{id}` | 封存聚會（軟刪除） |
+
+### 聚會報名（Gatherings Participants）
+
+| Method | Endpoint                              | 說明                     |
+| ------ | ------------------------------------- | ------------------------ |
+| GET    | `/gatherings-participants`            | 取得自己已報名的聚會清單 |
+| GET    | `/gatherings-participants/{id}`       | 取得聚會報名使用者清單   |
+| POST   | `/gatherings-participants/{id}/join`  | 報名聚會                 |
+| DELETE | `/gatherings-participants/{id}/leave` | 取消報名聚會             |
+
+### 標籤管理（Tags）
+
+| Method | Endpoint     | 說明                       |
+| ------ | ------------ | -------------------------- |
+| GET    | `/tags`      | 取得標籤清單（管理員）     |
+| POST   | `/tags`      | 批次取得既有標籤或新增標籤 |
+| DELETE | `/tags/{id}` | 刪除標籤（管理員）         |
+
+## 聚會查詢條件
+
+聚會清單與個人報名清單均支援以下查詢參數：
+
+| 參數         | 說明                         |
+| ------------ | ---------------------------- |
+| `page`       | 頁碼，預設為 1               |
+| `limit`      | 每頁筆數，預設為 20          |
+| `sortBy`     | 排序欄位，預設為 `id`        |
+| `sortOrder`  | 排序方向，支援 `ASC`、`DESC` |
+| `search`     | 關鍵字搜尋                   |
+| `userId`     | 依使用者 ID 篩選             |
+| `status`     | 依聚會狀態篩選               |
+| `type`       | 依聚會類型篩選               |
+| `isArchived` | 依封存狀態篩選               |
+| `tag`        | 依標籤篩選                   |
+
+## 專案啟動
+
+環境需求：
+
+- Node.js
+- SQLite
+
+啟動前請依專案設定完成資料庫及JWT相關環境變數設定，並依 `package.json` 中的 scripts 安裝相依套件及啟動服務。
+
+## API 文件
+
+- API Version：v1.0
+- API 數量：19
+- API 規格：OpenAPI 3.0
+- 身分驗證：JWT Bearer Token
+
+詳細請求參數、回傳格式及 API 測試請參考專案的 Swagger UI。
