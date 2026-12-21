@@ -1,10 +1,8 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional } from 'class-validator';
+import { PartialType, PickType } from '@nestjs/swagger';
+import { RegisterRequestDto } from '../../auth/dto/register-request.dto.js';
 
-/** 更新使用者資訊 DTO */
-export class UpdateUserDto {
-  /** 使用者名稱 */
-  @ApiPropertyOptional({ type: String, description: '使用者名稱' })
-  @IsOptional()
-  displayName: string;
-}
+// 指定允許修改的欄位，且皆為非必填
+export class UpdateUserDto extends PartialType(
+  PickType(RegisterRequestDto, ['displayName'] as const),
+  { skipNullProperties: false },
+) {}

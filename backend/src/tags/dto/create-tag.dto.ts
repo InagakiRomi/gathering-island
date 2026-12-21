@@ -1,10 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsArray, IsString, ArrayNotEmpty } from 'class-validator';
 
-/** 建立標籤 DTO */
 export class CreateTagDto {
-  /** 標籤名稱 */
-  @ApiProperty({ type: String, description: '標籤名稱' })
-  @IsNotEmpty()
-  tagName: string;
+  @ApiProperty({
+    description: '標籤名稱清單',
+    type: [String],
+    example: ['桌遊', '美食', '旅遊'],
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  tagNames!: string[];
 }

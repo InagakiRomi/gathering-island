@@ -1,68 +1,68 @@
-import { IsEnum, IsNotEmpty, IsOptional, Max, Min } from 'class-validator';
-import { GatheringType } from '../enum/gathering.type';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { GatheringLimits } from 'src/common/constants/gathering.limits';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
+import { GatheringType } from '../enums/gathering-type.enum.js';
+import { Type } from 'class-transformer';
 
-/** 建立聚會 DTO */
 export class CreateGatheringDto {
-  /** 標題 */
-  @ApiProperty({ type: String, description: '標題' })
+  @ApiProperty({ example: '桌遊聚會' })
+  @IsString()
   @IsNotEmpty()
-  title: string;
+  title!: string;
 
-  /** 活動描述 */
-  @ApiPropertyOptional({ type: String, description: '活動描述' })
+  @ApiPropertyOptional({
+    example: '歡迎新手參加',
+    type: String,
+    nullable: true,
+  })
   @IsOptional()
-  description: string;
+  @IsString()
+  description?: string | null;
 
-  /** 活動地點 */
-  @ApiPropertyOptional({ type: String, description: '活動地點' })
+  @ApiProperty({ example: '台北車站' })
+  @IsString()
   @IsNotEmpty()
-  location: string;
+  location!: string;
 
-  /** 參加人數 */
-  @ApiPropertyOptional({ type: Number, description: '參加人數' })
-  @Min(GatheringLimits.PARTICIPANT_NUMBERS.MIN)
-  @Max(GatheringLimits.PARTICIPANT_NUMBERS.MAX)
-  @IsNotEmpty()
-  participantNumbers: number;
+  @ApiProperty({ example: 10 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  participantNumbers!: number;
 
-  /** 活動費用 */
-  @ApiPropertyOptional({ type: Number, description: '活動費用' })
-  @Min(GatheringLimits.PRICE.MIN)
-  @Max(GatheringLimits.PRICE.MAX)
-  @IsNotEmpty()
-  price: number;
+  @ApiProperty({ example: 0 })
+  @IsNumber()
+  @Min(0)
+  price!: number;
 
-  /** 聚會分類 */
-  @ApiPropertyOptional({ enum: GatheringType, description: '聚會分類' })
-  @IsNotEmpty()
+  @ApiPropertyOptional({ enum: GatheringType, default: GatheringType.PARTY })
+  @IsOptional()
   @IsEnum(GatheringType)
-  type: GatheringType;
+  type?: GatheringType;
 
-  /** 活動日期 */
-  @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
-    description: '活動日期 (ISO 8601 格式)',
-  })
-  @IsNotEmpty()
-  startTime: Date;
+  @ApiProperty({ example: '2027-01-20T14:00:00+08:00' })
+  @IsDateString({ strict: true })
+  startTime!: string;
 
-  /** 報名截止日期 */
-  @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
-    description: '報名截止日期 (ISO 8601 格式)',
-  })
-  @IsNotEmpty()
-  deadline: Date;
+  @ApiProperty({ example: '2027-01-19T18:00:00+08:00' })
+  @IsDateString({ strict: true })
+  deadline!: string;
 
-  /** 標籤 */
-  @ApiPropertyOptional({
-    type: [String],
-    description: '標籤（可以傳多個）',
-  })
+  @ApiPropertyOptional({ type: [String], example: ['桌遊', '新手'] })
   @IsOptional()
-  tags: string[];
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  tags?: string[];
 }

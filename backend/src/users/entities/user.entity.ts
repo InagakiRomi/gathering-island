@@ -1,52 +1,40 @@
-import { Entity, PrimaryKey, Property } from '@mikro-orm/core';
-import { UserRole } from '../enum/auth.role';
-import { DateUtil } from '../../common/utils/date.util';
+import {
+  Entity,
+  PrimaryKey,
+  Property,
+  Enum,
+} from '@mikro-orm/decorators/legacy';
+import { UserRole } from '../enums/user-role.enum.js';
+import type { Opt } from '@mikro-orm/core';
 
-/** 使用者 Entity */
-@Entity()
+@Entity({ tableName: 'user', comment: '使用者' })
 export class User {
-  /** 主鍵 id */
-  @PrimaryKey({ autoincrement: true })
-  id?: number;
+  @PrimaryKey({ comment: '使用者ID' })
+  id!: number;
 
-  /** 使用者 mail */
-  @Property({ unique: true })
-  email: string;
+  @Property({ comment: '電子郵件', unique: true })
+  email!: string;
 
-  /** 使用者密碼 */
-  @Property()
-  passwordHash: string;
+  @Property({ comment: '使用者名稱' })
+  displayName!: string;
 
-  /** 使用者 refreshToken 的雜湊值 */
-  @Property({ default: '' })
-  refreshTokenHash: string;
+  @Property({ comment: '密碼雜湊值', hidden: true })
+  passwordHash!: string;
 
-  /** 使用者名稱 */
-  @Property()
-  displayName: string;
-
-  /** 使用者權限 */
-  @Property({ default: UserRole.USER })
-  role: UserRole;
-
-  /** 創建日期 */
-  @Property()
-  createdAt: Date = DateUtil.nowUTC();
-
-  /** 最後更新日期 */
   @Property({
-    comment: '更新時間',
-    onUpdate: () => DateUtil.nowUTC(),
-    index: true,
+    type: 'string',
+    nullable: true,
+    hidden: true,
+    comment: 'Refresh Token雜湊值',
   })
-  updatedAt: Date = DateUtil.nowUTC();
+  refreshTokenHash: string | null = null;
 
-  /** 自定義 JSON 輸出格式 */
-  toJSON() {
-    return {
-      ...this,
-      createdAt: DateUtil.toAppTimezone(this.createdAt),
-      updatedAt: DateUtil.toAppTimezone(this.updatedAt),
-    };
-  }
+  @Enum({ items: UserRole, comment: '使用者角色' })
+  role: UserRole = UserRole.USER;
+
+  @Property({ comment: '帳號建立時間' })
+  createdAt: Opt<Date> = new Date();
+
+  @Property({ comment: '帳號最後更新時間', onUpdate: () => new Date() })
+  updatedAt: Opt<Date> = new Date();
 }

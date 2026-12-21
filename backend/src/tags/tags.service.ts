@@ -1,131 +1,164 @@
-import { EntityManager, raw } from '@mikro-orm/core';
-import { SqlEntityManager } from '@mikro-orm/sqlite';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Gathering } from 'src/gatherings/entities/gathering.entity';
-import { CreateTagDto } from './dto/create-tag.dto';
-import { Tag } from './entities/tag.entity';
-import { ErrorCode } from 'src/common/enum/error-code.enum';
-import { TagWithUsageCount } from './types/tag-list.types';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { EntityManager, EntityRepository } from '@mikro-orm/sqlite';
+import { raw } from '@mikro-orm/core';
+import { Tag } from './entities/tag.entity.js';
+import { Gathering } from '../gatherings/entities/gathering.entity.js';
+import { TagResponseDto } from './dto/tag-response.dto.js';
+import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
 
 @Injectable()
 export class TagsService {
-  constructor(private readonly entityManager: EntityManager) {}
+  constructor(
+    @InjectRepository(Tag)
+    private readonly tagRepository: EntityRepository<Tag>,
+    private readonly em: EntityManager,
+  ) {}
 
-  /**
-   * 列出所有標籤（管理後台用）
-   *
-   * @returns {Promise<TagWithUsageCount[]>} 標籤清單
-   */
-  async findAllTags(): Promise<TagWithUsageCount[]> {
-    // 從 Tag 表中查詢所有標籤
-    const tags = await this.entityManager.find(
-      Tag,
+  /** 分頁查詢標籤清單 */
+  async getTags(query: PageQueryDto): Promise<PageResponseDto<TagResponseDto>> {
+    const { page, limit } = query;
+
+    // 查詢本頁標籤及總筆數
+    const [tags, total] = await this.tagRepository.findAndCount(
       {},
-      { orderBy: { id: 'ASC' } },
+      {
+        limit,
+        offset: (page - 1) * limit,
+        orderBy: { id: 'ASC' },
+      },
     );
 
-    // 從 Gathering 表中查詢各個 Tag 被聚會引用的次數
-    const usageCountByTagId = await this.loadTagUsageCountByTagId();
+    return {
+      items: await this.toTagResponses(tags),
+      page,
+      limit,
+      total,
+    };
+  }
 
-    // 將標籤資料與被聚會引用的次數組合回傳
+  /** 批次新增或取得標籤 */
+  async createTagsWithUsageCount(
+    tagNames: string[],
+  ): Promise<TagResponseDto[]> {
+    const tags = await this.findOrCreateTags(tagNames);
+
+    return this.toTagResponses(tags);
+  }
+
+  /** 批次取得既有標籤或新增標籤 */
+  async findOrCreateTags(
+    tagNames: string[],
+    em: EntityManager = this.em,
+  ): Promise<Tag[]> {
+    // 驗證標籤名稱並移除重複項目
+    const names = [
+      ...new Set(tagNames.map((name) => this.validateTagName(name))),
+    ];
+
+    // 無標籤時回傳空陣列
+    if (names.length === 0) return [];
+
+    // 批次查詢既有標籤
+    const existingTags = await em.find(Tag, {
+      tagName: { $in: names },
+    });
+
+    // 建立既有標籤名稱集合
+    const existingNames = new Set(existingTags.map((tag) => tag.tagName));
+
+    // 篩選尚未建立的標籤名稱
+    const newNames = names.filter((name) => !existingNames.has(name));
+
+    // 建立新標籤
+    const newTags = newNames.map((tagName) => em.create(Tag, { tagName }));
+
+    // 有新標籤時才寫入資料庫
+    if (newTags.length > 0) {
+      await em.persist(newTags).flush();
+    }
+
+    // 回傳既有標籤及新標籤
+    return [...existingTags, ...newTags];
+  }
+
+  /** 刪除未被聚會引用的標籤 */
+  async deleteTag(id: number): Promise<void> {
+    // 開啟交易，確保查詢與刪除在同一交易內執行
+    await this.em.transactional(async (em) => {
+      // 依標籤ID查詢資料
+      const tag = await em.findOne(Tag, { id });
+
+      // 確認標籤是否存在
+      if (!tag) {
+        throw new NotFoundException('標籤不存在');
+      }
+
+      // 統計使用此標籤的聚會數量
+      const usageCount = await em.count(Gathering, {
+        tags: { id },
+      });
+
+      // 標籤仍被聚會使用時禁止刪除
+      if (usageCount > 0) {
+        throw new ConflictException(
+          `此標籤仍被 ${usageCount} 筆聚會使用，無法刪除`,
+        );
+      }
+
+      // 刪除標籤並寫入資料庫
+      await em.remove(tag).flush();
+    });
+  }
+
+  /** 驗證標籤名稱 */
+  private validateTagName(tagName: string): string {
+    // 確認標籤名稱為字串且不可為空白
+    if (typeof tagName !== 'string' || !tagName.trim()) {
+      throw new BadRequestException('標籤名稱不可為空白');
+    }
+
+    // 移除標籤名稱前後空白
+    return tagName.trim();
+  }
+
+  /** 組合標籤資料及使用次數 */
+  private async toTagResponses(tags: Tag[]): Promise<TagResponseDto[]> {
+    if (tags.length === 0) return [];
+
+    // 取得標籤 ID
+    const tagIds = tags.map((tag) => tag.id);
+
+    // 批次統計標籤使用次數
+    const rows = await this.em
+      .createQueryBuilder(Gathering, 'g')
+      .join('g.tags', 't')
+      .select([raw('t.id as tag_id'), raw('count(*) as usage_count')])
+      .where({ 't.id': { $in: tagIds } })
+      .groupBy('t.id')
+      .execute<{ tag_id: number; usage_count: number | string }[]>(
+        'all',
+        false,
+      );
+
+    // 建立使用次數對照表
+    const usageCounts = new Map(
+      rows.map((row) => [Number(row.tag_id), Number(row.usage_count)]),
+    );
+
+    console.log('標籤 ID：', tagIds);
+    console.log('統計結果：', rows);
+
+    // 組合回傳資料
     return tags.map((tag) => ({
       id: tag.id,
       tagName: tag.tagName,
-      usageCount: usageCountByTagId.get(tag.id) ?? 0,
+      usageCount: usageCounts.get(tag.id) ?? 0,
     }));
-  }
-
-  /**
-   * 根據標籤名稱查詢標籤 ID
-   *
-   * @param {string} tagName 標籤名稱
-   * @returns {Promise<{tagId:number}>} 回傳符合名稱的標籤 ID
-   * @throws {NotFoundException} 若找不到指定標籤則拋出錯誤
-   */
-  async findTagIdByName(tagName: string): Promise<{ tagId: number }> {
-    // 查資料庫有沒有這個標籤
-    const found = await this.entityManager.findOne(Tag, { tagName });
-
-    // 如果沒有跳出錯誤
-    if (!found) {
-      throw new NotFoundException({
-        message: `Tag with tagName "${tagName}" not found.`,
-        code: ErrorCode.NOT_FOUND,
-      });
-    }
-
-    return { tagId: found.id };
-  }
-
-  /**
-   * 建立標籤
-   *
-   * @param {CreateTagDto} createTagDto 建立標籤的 DTO
-   * @returns {Promise<Tag>} 回傳填入的標籤資料
-   */
-  async findOrCreateTag(createTagDto: CreateTagDto): Promise<Tag> {
-    const { tagName } = createTagDto;
-
-    // 查資料庫有沒有這個標籤
-    let tag = await this.entityManager.findOne(Tag, { tagName });
-
-    // 如果沒有執行建立標籤
-    if (!tag) {
-      tag = this.entityManager.create(Tag, { tagName: tagName });
-      await this.entityManager.persistAndFlush(tag);
-    }
-
-    return tag;
-  }
-
-  /**
-   * 刪除標籤（僅未被任何聚會引用者可刪）
-   *
-   * @param {number} id 標籤 ID
-   * @throws {NotFoundException} 找不到指定標籤
-   * @throws {ConflictException} 標籤仍被聚會引用
-   */
-  async removeTagById(id: number): Promise<void> {
-    const tag = await this.entityManager.findOne(Tag, { id });
-
-    if (!tag) {
-      throw new NotFoundException({
-        message: `Tag with id "${id}" not found.`,
-        code: ErrorCode.NOT_FOUND,
-      });
-    }
-
-    const usageCountByTagId = await this.loadTagUsageCountByTagId();
-    const usageCount = usageCountByTagId.get(id) ?? 0;
-
-    // 檢查標籤目前是否有被其他聚會引用
-    if (usageCount > 0) {
-      throw new ConflictException({
-        message: `Tag cannot be deleted because it is used by ${usageCount} gathering(s).`,
-        code: ErrorCode.CONFLICT,
-      });
-    }
-
-    await this.entityManager.removeAndFlush(tag);
-  }
-
-  /** 從 Gathering↔Tag 多對多關聯彙總各標籤被聚會引用的次數 */
-  private async loadTagUsageCountByTagId(): Promise<Map<number, number>> {
-    type Row = { tag: number; cnt: number | string };
-    const em = this.entityManager as SqlEntityManager;
-
-    // 從 Gathering 表中查詢各個 Tag 被聚會引用的次數
-    const rows = await em
-      .createQueryBuilder(Gathering, 'g')
-      .select([raw('t.id as tag'), raw('count(*) as cnt')])
-      .join('g.tags', 't')
-      .groupBy('t.id')
-      .execute<Row[]>('all', false);
-
-    return new Map(rows.map((row) => [Number(row.tag), Number(row.cnt)]));
   }
 }
