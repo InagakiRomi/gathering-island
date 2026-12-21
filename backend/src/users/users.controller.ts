@@ -18,9 +18,9 @@ import { UserRole } from './enums/user-role.enum.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import type { AuthenticatedRequest } from '../auth/guards/auth.guard.js';
-import { Roles, RolesGuard } from '../auth/guards/roles.guard.js';
+import { AuthGuard } from '../common/guards/auth.guard.js';
+import type { AuthenticatedRequest } from '../common/guards/auth.guard.js';
+import { Roles, RolesGuard } from '../common/guards/roles.guard.js';
 
 @ApiTags('users')
 @ApiBearerAuth()

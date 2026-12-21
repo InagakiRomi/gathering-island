@@ -15,8 +15,8 @@ import { GatheringResponseDto } from './dto/gathering-response.dto.js';
 import { ParticipantResponseDto } from './dto/participant-response.dto.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { PageResponseDto } from '../common/dto/pagination.dto.js';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import type { AuthenticatedRequest } from '../auth/guards/auth.guard.js';
+import { AuthGuard } from '../common/guards/auth.guard.js';
+import type { AuthenticatedRequest } from '../common/guards/auth.guard.js';
 
 @ApiTags('gatherings-participants')
 @ApiBearerAuth()

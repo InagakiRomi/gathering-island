@@ -28,19 +28,31 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
     // 取得Bearer Token
-    const [type, token] = request.headers.authorization?.split(' ') ?? [];
+    const [type, accessToken] = request.headers.authorization?.split(' ') ?? [];
 
-    if (type !== 'Bearer' || !token) {
+    if (type !== 'Bearer' || !accessToken) {
       throw new UnauthorizedException('尚未登入');
     }
 
     // 驗證JWT Token
-    let payload: { sub: string };
+    let payload: { sub: string; tokenType: 'access'; exp: number };
 
     try {
-      payload = await this.jwtService.verifyAsync(token);
+      payload = await this.jwtService.verifyAsync<typeof payload>(accessToken, {
+        algorithms: ['HS256'],
+        ignoreExpiration: false,
+      });
     } catch {
       throw new UnauthorizedException('Token無效或已過期');
+    }
+
+    if (
+      payload.tokenType !== 'access' ||
+      typeof payload.sub !== 'string' ||
+      typeof payload.exp !== 'number' ||
+      !Number.isFinite(payload.exp)
+    ) {
+      throw new UnauthorizedException('Token無效');
     }
 
     // 取得使用者ID

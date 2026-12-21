@@ -21,8 +21,8 @@ import { CreateTagDto } from './dto/create-tag.dto.js';
 import { TagResponseDto } from './dto/tag-response.dto.js';
 import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import { Roles, RolesGuard } from '../auth/guards/roles.guard.js';
+import { AuthGuard } from '../common/guards/auth.guard.js';
+import { Roles, RolesGuard } from '../common/guards/roles.guard.js';
 
 @ApiTags('tags')
 @ApiBearerAuth()

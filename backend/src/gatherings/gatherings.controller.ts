@@ -17,8 +17,8 @@ import { UpdateGatheringDto } from './dto/update-gathering.dto.js';
 import { GetGatheringsQueryDto } from './dto/get-gatherings-query.dto.js';
 import { GatheringResponseDto } from './dto/gathering-response.dto.js';
 import { PageResponseDto } from '../common/dto/pagination.dto.js';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import type { AuthenticatedRequest } from '../auth/guards/auth.guard.js';
+import { AuthGuard } from '../common/guards/auth.guard.js';
+import type { AuthenticatedRequest } from '../common/guards/auth.guard.js';
 
 @ApiTags('gatherings')
 @ApiBearerAuth()

@@ -1,22 +1,26 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
+import type { ConfigType } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { AuthGuard } from './guards/auth.guard.js';
-import { RolesGuard } from './guards/roles.guard.js';
+import { AuthGuard } from '../common/guards/auth.guard.js';
+import { RolesGuard } from '../common/guards/roles.guard.js';
 import { User } from '../users/entities/user.entity.js';
 import { jwtConfig } from '../config/jwt.config.js';
+
+const jwtConfigModule = ConfigModule.forFeature(jwtConfig);
 
 @Module({
   imports: [
     MikroOrmModule.forFeature([User]),
+    jwtConfigModule,
     JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: jwtConfig,
+      imports: [jwtConfigModule],
+      inject: [jwtConfig.KEY],
+      useFactory: (config: ConfigType<typeof jwtConfig>) => config.access,
     }),
   ],
   controllers: [AuthController],

@@ -21,6 +21,14 @@ export class User {
   @Property({ comment: '密碼雜湊值', hidden: true })
   passwordHash!: string;
 
+  @Property({
+    type: 'string',
+    nullable: true,
+    hidden: true,
+    comment: 'Refresh Token雜湊值',
+  })
+  refreshTokenHash: string | null = null;
+
   @Enum({ items: UserRole, comment: '使用者角色' })
   role: UserRole = UserRole.USER;
 

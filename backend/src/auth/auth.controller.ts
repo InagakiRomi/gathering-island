@@ -5,6 +5,7 @@ import { AuthService } from './auth.service.js';
 import { RegisterRequestDto } from './dto/register-request.dto.js';
 import { LoginRequestDto } from './dto/login-request.dto.js';
 import { AuthResponseDto } from './dto/auth-response.dto.js';
+import { RefreshTokenRequestDto } from './dto/refresh-token-request.dto.js';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -41,5 +42,19 @@ export class AuthController {
   })
   login(@Body() dto: LoginRequestDto): Promise<AuthResponseDto> {
     return this.authService.login(dto);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: '更新Token' })
+  refresh(@Body() dto: RefreshTokenRequestDto): Promise<AuthResponseDto> {
+    return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: '登出' })
+  logout(@Body() dto: RefreshTokenRequestDto): Promise<void> {
+    return this.authService.logout(dto.refreshToken);
   }
 }

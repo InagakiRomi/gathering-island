@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { setupCors } from './config/cors.config.js';
 import { setupSwagger } from './config/swagger.config.js';
 import { setupValidation } from './config/validation.config.js';
 
@@ -10,7 +11,7 @@ async function bootstrap() {
   const port = process.env.PORT ?? 3000;
 
   // 設定CORS
-  app.enableCors();
+  setupCors(app);
 
   // 設定全域參數驗證
   setupValidation(app);
