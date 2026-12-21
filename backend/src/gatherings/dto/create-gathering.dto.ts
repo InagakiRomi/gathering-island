@@ -12,6 +12,7 @@ import {
   Min,
 } from 'class-validator';
 import { GatheringType } from '../enums/gathering-type.enum.js';
+import { Type } from 'class-transformer';
 
 export class CreateGatheringDto {
   @ApiProperty({ example: '桌遊聚會' })
@@ -34,6 +35,7 @@ export class CreateGatheringDto {
   location!: string;
 
   @ApiProperty({ example: 10 })
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   participantNumbers!: number;

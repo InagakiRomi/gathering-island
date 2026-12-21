@@ -329,7 +329,6 @@
             "required": false,
             "in": "query",
             "schema": {
-              "example": "桌遊",
               "type": "string"
             }
           }
@@ -584,7 +583,6 @@
             "required": false,
             "in": "query",
             "schema": {
-              "example": "桌遊",
               "type": "string"
             }
           }

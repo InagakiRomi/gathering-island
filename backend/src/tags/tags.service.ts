@@ -9,7 +9,6 @@ import { EntityManager, EntityRepository } from '@mikro-orm/sqlite';
 import { raw } from '@mikro-orm/core';
 import { Tag } from './entities/tag.entity.js';
 import { Gathering } from '../gatherings/entities/gathering.entity.js';
-import { CreateTagDto } from './dto/create-tag.dto.js';
 import { TagResponseDto } from './dto/tag-response.dto.js';
 import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
 
@@ -23,10 +22,9 @@ export class TagsService {
 
   /** 分頁查詢標籤清單 */
   async getTags(query: PageQueryDto): Promise<PageResponseDto<TagResponseDto>> {
-    // 取得分頁參數
     const { page, limit } = query;
 
-    // 查詢本頁標籤清單及標籤總筆數
+    // 查詢本頁標籤及總筆數
     const [tags, total] = await this.tagRepository.findAndCount(
       {},
       {
@@ -36,51 +34,21 @@ export class TagsService {
       },
     );
 
-    // 取得本頁所有標籤ID
-    const tagIds = tags.map((tag) => tag.id);
-
-    // 建立標籤使用次數對照表（標籤ID、使用次數）
-    const usageCounts = new Map<number, number>();
-
-    // 本頁有標籤時才查詢使用次數
-    if (tagIds.length > 0) {
-      // 統計各標籤被聚會引用的次數
-      const rows = await this.em
-        .createQueryBuilder(Gathering, 'g')
-        // 關聯聚會與標籤資料
-        .join('g.tags', 't')
-        // 取得標籤ID及使用次數
-        .select([raw('t.id as tag_id'), raw('count(*) as usage_count')])
-        // 僅統計本頁標籤
-        .where({ 't.id': { $in: tagIds } })
-        // 依標籤ID分組統計
-        .groupBy('t.id')
-        // 執行查詢並保留原始欄位名稱
-        .execute<{ tag_id: number; usage_count: number | string }[]>(
-          'all',
-          false,
-        );
-
-      // 將查詢結果存入標籤使用次數對照表
-      for (const row of rows) {
-        usageCounts.set(Number(row.tag_id), Number(row.usage_count));
-      }
-    }
-
-    // 組合標籤資料及使用次數
-    const items = tags.map((tag) => ({
-      id: tag.id,
-      tagName: tag.tagName,
-      usageCount: usageCounts.get(tag.id) ?? 0,
-    }));
-
-    // 回傳分頁查詢結果
     return {
-      items,
+      items: await this.toTagResponses(tags),
       page,
       limit,
       total,
     };
+  }
+
+  /** 批次新增或取得標籤 */
+  async createTagsWithUsageCount(
+    tagNames: string[],
+  ): Promise<TagResponseDto[]> {
+    const tags = await this.findOrCreateTags(tagNames);
+
+    return this.toTagResponses(tags);
   }
 
   /** 批次取得既有標籤或新增標籤 */
@@ -96,15 +64,27 @@ export class TagsService {
     // 無標籤時回傳空陣列
     if (names.length === 0) return [];
 
-    // 批次新增標籤，若名稱已存在則保留原資料
-    return em.upsertMany(
-      Tag,
-      names.map((tagName) => ({ tagName })),
-      {
-        onConflictFields: ['tagName'],
-        onConflictAction: 'ignore',
-      },
-    );
+    // 批次查詢既有標籤
+    const existingTags = await em.find(Tag, {
+      tagName: { $in: names },
+    });
+
+    // 建立既有標籤名稱集合
+    const existingNames = new Set(existingTags.map((tag) => tag.tagName));
+
+    // 篩選尚未建立的標籤名稱
+    const newNames = names.filter((name) => !existingNames.has(name));
+
+    // 建立新標籤
+    const newTags = newNames.map((tagName) => em.create(Tag, { tagName }));
+
+    // 有新標籤時才寫入資料庫
+    if (newTags.length > 0) {
+      await em.persist(newTags).flush();
+    }
+
+    // 回傳既有標籤及新標籤
+    return [...existingTags, ...newTags];
   }
 
   /** 刪除未被聚會引用的標籤 */
@@ -145,5 +125,40 @@ export class TagsService {
 
     // 移除標籤名稱前後空白
     return tagName.trim();
+  }
+
+  /** 組合標籤資料及使用次數 */
+  private async toTagResponses(tags: Tag[]): Promise<TagResponseDto[]> {
+    if (tags.length === 0) return [];
+
+    // 取得標籤 ID
+    const tagIds = tags.map((tag) => tag.id);
+
+    // 批次統計標籤使用次數
+    const rows = await this.em
+      .createQueryBuilder(Gathering, 'g')
+      .join('g.tags', 't')
+      .select([raw('t.id as tag_id'), raw('count(*) as usage_count')])
+      .where({ 't.id': { $in: tagIds } })
+      .groupBy('t.id')
+      .execute<{ tag_id: number; usage_count: number | string }[]>(
+        'all',
+        false,
+      );
+
+    // 建立使用次數對照表
+    const usageCounts = new Map(
+      rows.map((row) => [Number(row.tag_id), Number(row.usage_count)]),
+    );
+
+    console.log('標籤 ID：', tagIds);
+    console.log('統計結果：', rows);
+
+    // 組合回傳資料
+    return tags.map((tag) => ({
+      id: tag.id,
+      tagName: tag.tagName,
+      usageCount: usageCounts.get(tag.id) ?? 0,
+    }));
   }
 }

@@ -12,6 +12,7 @@ import { createListQueryDto } from '../../common/dto/list-query.dto.js';
 import { ToBoolean } from '../../common/decorators/query-transform.decorator.js';
 import { GatheringStatus } from '../enums/gathering-status.enum.js';
 import { GatheringType } from '../enums/gathering-type.enum.js';
+import { Type } from 'class-transformer';
 
 // 允許使用的排序欄位
 const SORT_FIELDS = [
@@ -29,6 +30,7 @@ export class GetGatheringsQueryDto extends createListQueryDto(
 ) {
   @ApiPropertyOptional()
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   userId?: number;
@@ -49,7 +51,7 @@ export class GetGatheringsQueryDto extends createListQueryDto(
   @IsBoolean()
   isArchived?: boolean;
 
-  @ApiPropertyOptional({ example: '桌遊' })
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   @IsNotEmpty()

@@ -29,6 +29,14 @@ export class DatabaseSeeder extends Seeder {
     await this.importJson(em, Tag, 'tags.json');
     await this.importJson(em, Gathering, 'gatherings.json');
     await this.importJson(em, Participant, 'participants.json');
+
+    // 儲存主要資料
+    await em.flush();
+
+    // 匯入聚會與標籤關聯
+    await this.importGatheringTags(em);
+
+    await em.flush();
   }
 
   // 讀取並匯入 JSON
@@ -43,6 +51,28 @@ export class DatabaseSeeder extends Seeder {
 
     for (const item of data) {
       em.create(entity, item);
+    }
+  }
+
+  // 匯入聚會與標籤關聯
+  private async importGatheringTags(em: EntityManager): Promise<void> {
+    const path = new URL('./data/gathering_tags.json', import.meta.url);
+
+    const content = await readFile(path, 'utf-8');
+
+    const data: {
+      gatheringId: number;
+      tagId: number;
+    }[] = JSON.parse(content);
+
+    for (const item of data) {
+      const gathering = await em.findOneOrFail(Gathering, item.gatheringId, {
+        populate: ['tags'],
+      });
+
+      const tag = em.getReference(Tag, item.tagId);
+
+      gathering.tags.add(tag);
     }
   }
 }

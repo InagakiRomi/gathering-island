@@ -44,7 +44,7 @@ export class TagsController {
   @Post()
   @ApiOperation({ summary: '批次取得既有標籤或新增標籤' })
   findOrCreateTags(@Body() dto: CreateTagDto): Promise<TagResponseDto[]> {
-    return this.tagsService.findOrCreateTags(dto.tagNames);
+    return this.tagsService.createTagsWithUsageCount(dto.tagNames);
   }
 
   @Delete(':id')
