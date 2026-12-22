@@ -37,8 +37,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
 
-  /* 狀態與邊框 */
+  /* 錯誤與危險操作 */
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-hover-bg: var(--destructive-hover-bg);
+  --color-destructive-hover-border: var(--destructive-hover-border);
+
+  /* 邊框與輸入框 */
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -98,7 +105,7 @@
   --radius: 0.75rem;
 
   /* 背景與文字 */
-  --background: #f0faf8;
+  --background: #f4fcfa;
   --foreground: #25454c;
 
   /* 卡片與彈出視窗 */
@@ -108,62 +115,69 @@
   --popover-foreground: var(--foreground);
 
   /* 主要顏色 */
-  --primary: #087f8c;
+  --primary: #13828f;
   --primary-foreground: #ffffff;
 
   /* 次要顏色 */
-  --secondary: #dcf5e9;
-  --secondary-foreground: #28735d;
+  --secondary: #e3f7ed;
+  --secondary-foreground: #22805f;
 
   /* 輔助顏色 */
-  --muted: #e8f3f1;
-  --muted-foreground: #567579;
-  --accent: #d9f1f5;
-  --accent-foreground: #226779;
+  --muted: #edf7f5;
+  --muted-foreground: #51777b;
+  --accent: #e2f5f9;
+  --accent-foreground: #24798a;
 
-  /* 狀態與邊框 */
-  --destructive: #dc5353;
-  --border: #d1e9e5;
-  --input: #c5dedb;
-  --ring: #45aeb8;
+  /* 錯誤與危險操作 */
+  --destructive: #cc3f60;
+  --destructive-foreground: #ffffff;
+  --destructive-bg: #fff2f5;
+  --destructive-border: #f5cdd8;
+  --destructive-hover-bg: #ffe5ec;
+  --destructive-hover-border: #efa8bb;
+
+  /* 邊框與輸入框 */
+  --border: #d7ece7;
+  --input: #c9e5df;
+  --ring: #65c7d2;
 
   /* 側邊欄 */
   --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #e0f5f1;
-  --sidebar-accent-foreground: #226779;
+  --sidebar-accent: #edf9fc;
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
   /* 圖表 */
-  --chart-1: #269baa;
-  --chart-2: #65c5a4;
-  --chart-3: #78cdda;
-  --chart-4: #4288bc;
-  --chart-5: #b4d9a3;
+  --chart-1: #42b5c5;
+  --chart-2: #6bcfa6;
+  --chart-3: #89dce8;
+  --chart-4: #76b6e5;
+  --chart-5: #b6dfa0;
 
   /* 島嶼海洋藍 */
-  --island-ocean: #087f8c;
-  --island-ocean-bright: #78cdda;
-  --island-ocean-bg: rgb(38 155 170 / 10%);
-  --island-ocean-border: rgb(38 155 170 / 30%);
-  --island-ocean-hover-bg: rgb(38 155 170 / 18%);
-  --island-ocean-hover-border: rgb(38 155 170 / 50%);
+  --island-ocean: var(--primary);
+  --island-ocean-bright: #78d3df;
+  --island-ocean-bg: #edf9fc;
+  --island-ocean-border: #c4e8ef;
+  --island-ocean-hover-bg: #def3f8;
+  --island-ocean-hover-border: #9edce6;
 
   /* 島嶼薄荷綠 */
-  --island-mint: #28735d;
-  --island-mint-bright: #a5e4cb;
-  --island-mint-bg: rgb(101 197 164 / 12%);
-  --island-mint-border: rgb(101 197 164 / 32%);
-  --island-mint-hover-bg: rgb(101 197 164 / 22%);
-  --island-mint-hover-border: rgb(101 197 164 / 50%);
+  --island-mint: var(--secondary-foreground);
+  --island-mint-bright: #96dfbf;
+  --island-mint-bg: #effbf5;
+  --island-mint-border: #c7eddc;
+  --island-mint-hover-bg: #def6e9;
+  --island-mint-hover-border: #a1dfc2;
 
   /* 島嶼裝飾 */
-  --island-sand: #faf7ef;
-  --island-sky: #e4f5fc;
-  --island-title: #245d65;
+  --island-sand: #fffaf0;
+  --island-sky: #edf8ff;
+  --island-title: #246b75;
   --island-divider: var(--border);
   --island-highlight: var(--primary);
 }

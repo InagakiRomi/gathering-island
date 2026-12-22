@@ -5,6 +5,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     requiresAdmin?: boolean
+    guestOnly?: boolean
   }
 }
 
@@ -15,7 +16,7 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { requiresAuth: false },
+      meta: { requiresAuth: false, guestOnly: true },
     },
     {
       path: '/forbidden',
@@ -90,10 +91,15 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  const { requiresAuth, requiresAdmin } = to.meta
+  const { requiresAuth, requiresAdmin, guestOnly } = to.meta
+
+  // 已登入，禁止進入訪客限定頁面
+  if (guestOnly && auth.isLoggedIn) {
+    return { name: 'home' }
+  }
 
   // 尚未登入
-  if (requiresAuth && !auth.isLoggedIn) {
+  if ((requiresAuth || requiresAdmin) && !auth.isLoggedIn) {
     return { name: 'login' }
   }
 

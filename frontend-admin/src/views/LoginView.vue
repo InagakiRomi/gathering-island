@@ -1,28 +1,25 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { isAxiosError } from 'axios'
 import { CircleUserRound, LoaderCircle, LogIn } from 'lucide-vue-next'
+
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import Alert from '@/components/common/AlertDialog.vue'
 
 import { authControllerLogin } from '@/api/generated/sdk.gen'
 import { useAuthStore } from '@/stores/authStore'
-
-import { isAxiosError } from 'axios'
+import { useErrorDialog } from '@/composables/useErrorDialog'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { errorVisible, errorMessage } = useErrorDialog()
 
 const email = ref('')
 const password = ref('')
 const submitting = ref(false)
-
-// 錯誤視窗
-const errorVisible = ref(false)
-const errorMessage = ref('')
 
 /** 顯示錯誤訊息 */
 function showError(message: string) {
@@ -55,13 +52,9 @@ async function handleLogin() {
       return
     }
 
-    // 儲存 Access Token
+    // 儲存登入資訊
     authStore.setToken(data.accessToken)
-
-    // 儲存 Refresh Token
     authStore.setRefreshToken(data.refreshToken)
-
-    // 儲存使用者角色
     authStore.setRole(data.role)
 
     // 跳轉頁面
@@ -87,9 +80,7 @@ async function handleLogin() {
       <CardHeader class="flex flex-col items-center gap-4 p-0">
         <CircleUserRound class="size-16 text-primary" />
 
-        <div class="flex flex-col items-center gap-2">
-          <CardTitle class="text-2xl font-semibold"> 會員登入 </CardTitle>
-        </div>
+        <CardTitle class="text-2xl font-semibold"> 管理員登入 </CardTitle>
       </CardHeader>
 
       <CardContent class="p-0">
@@ -137,13 +128,5 @@ async function handleLogin() {
         </form>
       </CardContent>
     </Card>
-
-    <!-- 錯誤視窗 -->
-    <Alert
-      v-model:open="errorVisible"
-      title="登入失敗"
-      :description="errorMessage"
-      close-text="確定"
-    />
   </div>
 </template>
