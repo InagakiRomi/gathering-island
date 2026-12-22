@@ -27,44 +27,58 @@ const router = createRouter({
       },
     },
     {
-      path: '/admin',
-      component: () => import('@/layouts/AdminLayout.vue'),
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('@/views/DashboardPage.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
       },
-      children: [
-        {
-          path: 'dashboard',
-          name: 'admin-dashboard',
-          component: () => import('@/views/admin/DashboardPage.vue'),
-        },
-        {
-          path: 'gatherings',
-          name: 'admin-gatherings',
-          component: () => import('@/views/admin/GatheringListPage.vue'),
-        },
-        {
-          path: 'gatherings/:id',
-          name: 'admin-gathering-detail',
-          component: () => import('@/views/admin/GatheringDetailPage.vue'),
-        },
-        {
-          path: 'users',
-          name: 'admin-users',
-          component: () => import('@/views/admin/UserListPage.vue'),
-        },
-        {
-          path: 'users/:id',
-          name: 'admin-user-detail',
-          component: () => import('@/views/admin/UserDetailPage.vue'),
-        },
-        {
-          path: 'tags',
-          name: 'admin-tags',
-          component: () => import('@/views/admin/TagListPage.vue'),
-        },
-      ],
+    },
+    {
+      path: '/gatherings',
+      name: 'gatherings',
+      component: () => import('@/views/GatheringListPage.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
+    },
+    {
+      path: '/gatherings/:id',
+      name: 'gathering-detail',
+      component: () => import('@/views/GatheringDetailPage.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
+    },
+    {
+      path: '/users',
+      name: 'users',
+      component: () => import('@/views/UserListPage.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
+    },
+    {
+      path: '/users/:id',
+      name: 'user-detail',
+      component: () => import('@/views/UserDetailPage.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
+    },
+    {
+      path: '/tags',
+      name: 'tags',
+      component: () => import('@/views/TagListPage.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
     },
     {
       path: '/:pathMatch(.*)*',
