@@ -15,11 +15,13 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiNoContentResponse,
+  ApiCreatedResponse,
 } from '@nestjs/swagger';
 import { TagsService } from './tags.service.js';
 import { CreateTagDto } from './dto/create-tag.dto.js';
 import { TagResponseDto } from './dto/tag-response.dto.js';
 import { PageQueryDto, PageResponseDto } from '../common/dto/pagination.dto.js';
+import { ApiPaginatedResponse } from '../common/decorators/api-paginated-response.decorator.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import { Roles, RolesGuard } from '../common/guards/roles.guard.js';
@@ -35,6 +37,7 @@ export class TagsController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '取得標籤清單（管理員）' })
+  @ApiPaginatedResponse(TagResponseDto)
   getTags(
     @Query() query: PageQueryDto,
   ): Promise<PageResponseDto<TagResponseDto>> {
@@ -43,6 +46,7 @@ export class TagsController {
 
   @Post()
   @ApiOperation({ summary: '批次取得既有標籤或新增標籤' })
+  @ApiCreatedResponse({ type: TagResponseDto, isArray: true })
   findOrCreateTags(@Body() dto: CreateTagDto): Promise<TagResponseDto[]> {
     return this.tagsService.createTagsWithUsageCount(dto.tagNames);
   }
