@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { GatheringsModule } from './gatherings/gatherings.module.js';
 import { TagsModule } from './tags/tags.module.js';
 import { ConfigModule } from '@nestjs/config';
+import { HealthModule } from './health/health.module.js';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import config from './config/mikro-orm.config.js';
@@ -23,6 +24,7 @@ import { GatheringsService } from './gatherings/gatherings.service.js';
     AuthModule,
     GatheringsModule,
     TagsModule,
+    HealthModule,
   ],
   providers: [
     {

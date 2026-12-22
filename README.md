@@ -1,6 +1,6 @@
 # Gathering Island — Backend
 
-聚會揪團與活動報名系統，讓使用者建立聚會、搜尋感興趣的活動、報名或取消報名，並透過活動分類與自訂標籤管理聚會資訊。後端以 REST API 提供前端整合使用。
+聚會揪團與活動報名系統，讓使用者建立聚會、搜尋感興趣的活動、報名或取消報名，並透過活動分類與自訂標籤管理聚會資訊。後端以 REST API提供前端整合使用。
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![NestJS](https://img.shields.io/badge/Framework-NestJS-E0234E?logo=nestjs)
@@ -32,6 +32,7 @@
 | 聚會報名     | 報名聚會、取消報名與查詢報名使用者清單           |
 | 個人報名紀錄 | 查詢自己已報名的聚會                             |
 | 標籤管理     | 批次取得既有標籤或新增標籤，管理員查詢與刪除標籤 |
+| 系統健康檢查 | 提供健康檢查API，回傳系統健康狀態與檢查結果      |
 
 ## 開發技術與套件
 
@@ -45,6 +46,7 @@
 | 資料庫         | SQLite                             |
 | 資料驗證與轉換 | class-validator、class-transformer |
 | API 文件       | OpenAPI 3.0、Swagger UI            |
+| 健康檢查       | NestJS Terminus                    |
 
 ## 系統設計
 
@@ -57,6 +59,7 @@
 - 分頁、排序、關鍵字搜尋與條件篩選
 - 聚會封存（Soft Delete）
 - 批次標籤查詢與新增
+- 系統健康檢查（Health Check）
 
 ## 使用者角色
 
@@ -111,6 +114,19 @@
 | POST   | `/tags`      | 批次取得既有標籤或新增標籤 |
 | DELETE | `/tags/{id}` | 刪除標籤（管理員）         |
 
+### 系統健康檢查（Health）
+
+| Method | Endpoint  | 說明                       |
+| ------ | --------- | -------------------------- |
+| GET    | `/health` | 取得系統健康狀態（免驗證） |
+
+健康檢查不需JWT，回傳JSON格式的整體狀態（`status`）及各項檢查結果（`details`），可供部署平台或監控服務使用。
+
+| HTTP Status | status                   | 說明           |
+| ----------- | ------------------------ | -------------- |
+| 200         | `ok`、`degraded`         | 健康檢查成功   |
+| 503         | `error`、`shutting_down` | 健康檢查未成功 |
+
 ## 聚會查詢條件
 
 聚會清單與個人報名清單均支援以下查詢參數：
@@ -140,8 +156,8 @@
 ## API 文件
 
 - API Version：v1.0
-- API 數量：19
+- API 數量：20
 - API 規格：OpenAPI 3.0
-- 身分驗證：JWT Bearer Token
+- 身分驗證：JWT Bearer Token（公開API不需驗證）
 
-詳細請求參數、回傳格式及 API 測試請參考專案的 Swagger UI。
+詳細請求參數、回傳格式及API測試請參考專案的Swagger UI。
