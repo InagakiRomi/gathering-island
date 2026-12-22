@@ -1,41 +1,29 @@
-import {
-  createRouter,
-  createWebHashHistory,
-  createWebHistory,
-  type RouteLocationNormalized,
-} from 'vue-router'
-import { AuthRole } from '@/api/auth'
-import { AuthStore } from '@/stores/auth'
-import { PiniaStore } from '@/stores/pinia'
-import { resolveRouteGuardRedirect } from '@/router/routeGuard'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
 
-/** 全站路由設定 */
-const history =
-  import.meta.env.PROD
-    ? createWebHashHistory(import.meta.env.BASE_URL)
-    : createWebHistory(import.meta.env.BASE_URL)
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    requiresAdmin?: boolean
+  }
+}
 
 const router = createRouter({
-  history,
+  history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      redirect: '/login',
-    },
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/LoginPage.vue'),
-      meta: {
-        requiresAuth: false,
-      },
+      component: () => import('@/views/LoginView.vue'),
+      meta: { requiresAuth: false },
     },
     {
-      path: '/access-denied',
-      name: 'access-denied',
-      component: () => import('@/views/AccessDeniedPage.vue'),
+      path: '/forbidden',
+      name: 'forbidden',
+      component: () => import('@/views/ForbiddenView.vue'),
       meta: {
         requiresAuth: true,
+        requiresAdmin: false,
       },
     },
     {
@@ -43,12 +31,9 @@ const router = createRouter({
       component: () => import('@/layouts/AdminLayout.vue'),
       meta: {
         requiresAuth: true,
+        requiresAdmin: true,
       },
       children: [
-        {
-          path: '',
-          redirect: '/admin/dashboard',
-        },
         {
           path: 'dashboard',
           name: 'admin-dashboard',
@@ -81,21 +66,30 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: { name: 'login' },
+    },
   ],
 })
 
-/** 路由守衛：處理後台頁面登入保護、管理者權限與登入頁導向 */
-function routeGuard(to: RouteLocationNormalized) {
-  const authStore = AuthStore.useStore(PiniaStore.instance)
-  const isAdmin = AuthRole.isAdmin(authStore.accessToken)
+router.beforeEach((to) => {
+  const auth = useAuthStore()
 
-  return resolveRouteGuardRedirect(to, {
-    isAuthenticated: authStore.isAuthenticated,
-    isAdmin,
-  })
-}
+  const { requiresAuth, requiresAdmin } = to.meta
 
-// 在路由切換前執行路由守衛
-router.beforeEach(routeGuard)
+  // 尚未登入
+  if (requiresAuth && !auth.isLoggedIn) {
+    return { name: 'login' }
+  }
+
+  // 不具備管理員權限
+  if (requiresAdmin && !auth.isAdmin) {
+    return { name: 'forbidden' }
+  }
+
+  // 允許進入目標頁面
+  return true
+})
 
 export default router
