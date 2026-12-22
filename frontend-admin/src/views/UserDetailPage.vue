@@ -13,7 +13,7 @@ import {
 } from '@/api/users'
 import ActionButton from '@/components/common/ActionButton.vue'
 import AlertDialog from '@/components/common/AlertDialog.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import EditDialog from '@/components/common/EditDialog.vue'
 import GatheringStatusBadge from '@/components/common/GatheringStatusBadge.vue'
 import NotebookInfoCard from '@/components/common/NotebookInfoCard.vue'
@@ -43,12 +43,7 @@ const userDetailQuery = UsersHooks.useUserByIdQuery(userIdArg)
 /** 使用者資料 */
 const user = computed<UserItem | null>(() => userDetailQuery.data.value ?? null)
 
-const {
-  isErrorDialogOpen,
-  errorDialogMessage,
-  openDetailError,
-  resetDialogs,
-} = useEntityDialogs({
+const { isErrorDialogOpen, errorDialogMessage, openDetailError, resetDialogs } = useEntityDialogs({
   defaultUpdateErrorTitle: UserErrorMessages.UPDATE_FAILED_TITLE,
   storeId: 'userDetailDialogs',
 })
@@ -77,7 +72,9 @@ const participatedGatheringsQuery = UsersHooks.useUserParticipatedGatheringsAllQ
 )
 
 const createdGatheringsCount = computed(() => (createdGatheringsQuery.data.value ?? []).length)
-const participatedGatheringsCount = computed(() => (participatedGatheringsQuery.data.value ?? []).length)
+const participatedGatheringsCount = computed(
+  () => (participatedGatheringsQuery.data.value ?? []).length,
+)
 
 const gatheringDialogColumns = [
   { key: 'id', label: 'ID', sortable: false as const },
@@ -225,7 +222,10 @@ const profileItems = computed(() => {
           </section>
 
           <!-- 標題區 -->
-          <CardSectionTitle title="使用者詳細" subtitle="檢視帳號資料、調整名稱與角色，以及相關活動列表" />
+          <SectionCard
+            title="使用者詳細"
+            subtitle="檢視帳號資料、調整名稱與角色，以及相關活動列表"
+          />
 
           <!-- 參數錯誤 -->
           <div v-if="!userIdArg" class="py-6 text-center text-muted-foreground">
@@ -297,7 +297,6 @@ const profileItems = computed(() => {
               description="建立與最後更新時間"
               :items="profileItems"
             />
-
           </div>
 
           <!-- 詳細錯誤 -->
@@ -409,7 +408,10 @@ const profileItems = computed(() => {
               <template #row="{ row: gathering }">
                 <TableCell class="text-center tabular-nums">{{ gathering.id }}</TableCell>
                 <TableCell class="max-w-[280px] text-center">
-                  <span class="inline-block max-w-full truncate text-center" :title="String(gathering.title ?? '')">
+                  <span
+                    class="inline-block max-w-full truncate text-center"
+                    :title="String(gathering.title ?? '')"
+                  >
                     {{ DisplayText.getDisplayText(String(gathering.title ?? '-')) }}
                   </span>
                 </TableCell>

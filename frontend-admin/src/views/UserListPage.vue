@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { AuthCreateForm } from '@/api/auth'
-import { UserErrorMessages, UsersHooks, UsersListText, type GetUsersQuery, type UserItem } from '@/api/users'
+import {
+  UserErrorMessages,
+  UsersHooks,
+  UsersListText,
+  type GetUsersQuery,
+  type UserItem,
+} from '@/api/users'
 import ActionButton from '@/components/common/ActionButton.vue'
 import AlertDialog from '@/components/common/AlertDialog.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import EditDialog from '@/components/common/EditDialog.vue'
 import TableDataGrid from '@/components/table/TableDataGrid.vue'
 import TableFilterControls from '@/components/table/TableFilterControls.vue'
@@ -182,11 +188,11 @@ function handleErrorDialogOpenChange(value: boolean) {
       <Card>
         <CardHeader>
           <!-- 標題區 -->
-          <CardSectionTitle :title="text.title" :subtitle="text.subtitle">
+          <SectionCard :title="text.title" :subtitle="text.subtitle">
             <template #actions>
               <ActionButton color="cyan" :label="text.actions.create" @click="openCreateDialog" />
             </template>
-          </CardSectionTitle>
+          </SectionCard>
         </CardHeader>
 
         <CardContent>
@@ -280,7 +286,6 @@ function handleErrorDialogOpenChange(value: boolean) {
             title="註冊成功"
             description="新帳號已建立。"
           />
-
         </CardContent>
       </Card>
     </section>
@@ -298,6 +303,5 @@ function handleErrorDialogOpenChange(value: boolean) {
       @validation-error="handleCreateDialogValidationError"
       @submit="submitCreateForm"
     />
-
   </main>
 </template>

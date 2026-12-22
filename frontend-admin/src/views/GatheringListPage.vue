@@ -12,7 +12,7 @@ import {
 } from '@/api/gatherings'
 import ActionButton from '@/components/common/ActionButton.vue'
 import AlertDialog from '@/components/common/AlertDialog.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import EditDialog from '@/components/common/EditDialog.vue'
 import GatheringTableSection from '@/components/common/GatheringTableSection.vue'
 import type { TableFilterControl } from '@/components/table/TableFilterControls.vue'
@@ -232,11 +232,11 @@ function handleErrorDialogOpenChange(value: boolean) {
       <Card>
         <CardHeader>
           <!-- 標題區 -->
-          <CardSectionTitle :title="text.title" :subtitle="text.subtitle">
+          <SectionCard :title="text.title" :subtitle="text.subtitle">
             <template #actions>
               <ActionButton color="cyan" :label="text.actions.create" @click="openCreateDialog" />
             </template>
-          </CardSectionTitle>
+          </SectionCard>
         </CardHeader>
 
         <CardContent>

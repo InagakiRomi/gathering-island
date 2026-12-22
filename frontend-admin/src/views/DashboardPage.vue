@@ -20,21 +20,13 @@ import { QueryKeys } from '@/api/queryKeys'
 import { TagsHooks } from '@/api/tags'
 import { UsersHooks } from '@/api/users'
 import BarChartCard from '@/components/common/BarChartCard.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import DashboardStatisticsCard from '@/components/common/DashboardStatisticsCard.vue'
 import PieChartCard from '@/components/common/PieChartCard.vue'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { GatheringTypeSchema } from '@/validation/gatheringTypeSchema'
 
-ChartJS.register(
-  Title,
-  Tooltip,
-  Legend,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  ChartDataLabels,
-)
+ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement, ChartDataLabels)
 
 /** 儀表板「全部活動數量」查詢 */
 const allGatheringsQuery = GatheringsHooks.useGatheringsQuery(
@@ -271,7 +263,8 @@ const dashboardStatCards = computed(() => [
   {
     title: '近 30 天新註冊帳號數',
     icon: UserPlus,
-    iconWrapClass: 'bg-emerald-600/20 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-100',
+    iconWrapClass:
+      'bg-emerald-600/20 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-100',
     value: newUsersLast30Days.value,
     isLoading: allUsersQuery.isPending.value,
     variant: 'green' as const,
@@ -286,7 +279,7 @@ const dashboardStatCards = computed(() => [
     <section>
       <Card>
         <CardHeader>
-          <CardSectionTitle title="儀表板" subtitle="查看目前各項資料統計" />
+          <SectionCard title="儀表板" subtitle="查看目前各項資料統計" />
         </CardHeader>
         <CardContent class="space-y-4">
           <!-- 功能名稱：關鍵指標統計卡 -->

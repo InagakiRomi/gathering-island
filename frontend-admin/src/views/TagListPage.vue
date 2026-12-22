@@ -11,7 +11,7 @@ import {
 } from '@/api/tags'
 import ActionButton from '@/components/common/ActionButton.vue'
 import AlertDialog from '@/components/common/AlertDialog.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import EditDialog from '@/components/common/EditDialog.vue'
 import TableDataGrid from '@/components/table/TableDataGrid.vue'
 import TableFilterControls from '@/components/table/TableFilterControls.vue'
@@ -237,12 +237,12 @@ function submitTagDelete() {
       <!-- 列表卡片 -->
       <Card>
         <CardHeader>
-          <CardSectionTitle :title="text.title" :subtitle="text.subtitle">
+          <SectionCard :title="text.title" :subtitle="text.subtitle">
             <!-- 新增按鈕 -->
             <template #actions>
               <ActionButton color="cyan" :label="text.actions.create" @click="openCreateDialog" />
             </template>
-          </CardSectionTitle>
+          </SectionCard>
         </CardHeader>
 
         <!-- 列表內容 -->

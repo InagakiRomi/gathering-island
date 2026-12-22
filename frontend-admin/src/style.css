@@ -18,6 +18,7 @@
   /* 背景與文字 */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-placeholder: var(--placeholder);
 
   /* 卡片與彈出視窗 */
   --color-card: var(--card);
@@ -28,6 +29,7 @@
   /* 主要與次要顏色 */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
 
@@ -72,12 +74,15 @@
   --color-island-ocean-bright: var(--island-ocean-bright);
   --color-island-ocean-bg: var(--island-ocean-bg);
   --color-island-ocean-border: var(--island-ocean-border);
+  --color-island-ocean-border-strong: var(--island-ocean-border-strong);
   --color-island-ocean-hover-bg: var(--island-ocean-hover-bg);
   --color-island-ocean-hover-border: var(--island-ocean-hover-border);
+  --color-island-ocean-stripe: var(--island-ocean-stripe);
 
   /* 島嶼薄荷綠 */
   --color-island-mint: var(--island-mint);
   --color-island-mint-bright: var(--island-mint-bright);
+  --color-island-mint-strong: var(--island-mint-strong);
   --color-island-mint-bg: var(--island-mint-bg);
   --color-island-mint-border: var(--island-mint-border);
   --color-island-mint-hover-bg: var(--island-mint-hover-bg);
@@ -86,6 +91,7 @@
   /* 島嶼裝飾 */
   --color-island-sand: var(--island-sand);
   --color-island-sky: var(--island-sky);
+  --color-island-sky-bright: var(--island-sky-bright);
   --color-island-title: var(--island-title);
   --color-island-divider: var(--island-divider);
   --color-island-highlight: var(--island-highlight);
@@ -106,27 +112,29 @@
 
   /* 背景與文字 */
   --background: #f4fcfa;
-  --foreground: #25454c;
+  --foreground: var(--color-slate-700);
+  --placeholder: var(--color-slate-400);
 
   /* 卡片與彈出視窗 */
-  --card: #ffffff;
+  --card: var(--color-white);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
 
   /* 主要顏色 */
-  --primary: #13828f;
-  --primary-foreground: #ffffff;
+  --primary: var(--color-teal-600);
+  --primary-foreground: var(--color-white);
+  --primary-hover: var(--color-teal-700);
 
   /* 次要顏色 */
-  --secondary: #e3f7ed;
-  --secondary-foreground: #22805f;
+  --secondary: var(--color-teal-50);
+  --secondary-foreground: var(--color-teal-700);
 
   /* 輔助顏色 */
-  --muted: #edf7f5;
-  --muted-foreground: #51777b;
-  --accent: #e2f5f9;
-  --accent-foreground: #24798a;
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --accent: var(--color-teal-50);
+  --accent-foreground: var(--color-teal-800);
 
   /* 錯誤與危險操作 */
   --destructive: #cc3f60;
@@ -137,12 +145,12 @@
   --destructive-hover-border: #efa8bb;
 
   /* 邊框與輸入框 */
-  --border: #d7ece7;
-  --input: #c9e5df;
-  --ring: #65c7d2;
+  --border: var(--color-teal-100);
+  --input: var(--color-teal-200);
+  --ring: var(--color-teal-500);
 
   /* 側邊欄 */
-  --sidebar: #ffffff;
+  --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -159,25 +167,29 @@
   --chart-5: #b6dfa0;
 
   /* 島嶼海洋藍 */
-  --island-ocean: var(--primary);
-  --island-ocean-bright: #78d3df;
-  --island-ocean-bg: #edf9fc;
-  --island-ocean-border: #c4e8ef;
-  --island-ocean-hover-bg: #def3f8;
-  --island-ocean-hover-border: #9edce6;
+  --island-ocean: var(--color-cyan-500);
+  --island-ocean-bright: var(--color-cyan-400);
+  --island-ocean-bg: var(--color-cyan-50);
+  --island-ocean-border: var(--color-cyan-100);
+  --island-ocean-border-strong: var(--color-cyan-200);
+  --island-ocean-hover-bg: var(--color-cyan-100);
+  --island-ocean-hover-border: var(--color-cyan-300);
+  --island-ocean-stripe: var(--color-cyan-100);
 
   /* 島嶼薄荷綠 */
-  --island-mint: var(--secondary-foreground);
-  --island-mint-bright: #96dfbf;
-  --island-mint-bg: #effbf5;
-  --island-mint-border: #c7eddc;
-  --island-mint-hover-bg: #def6e9;
-  --island-mint-hover-border: #a1dfc2;
+  --island-mint: var(--color-teal-700);
+  --island-mint-bright: var(--color-teal-500);
+  --island-mint-strong: var(--color-teal-900);
+  --island-mint-bg: var(--color-teal-50);
+  --island-mint-border: var(--color-teal-200);
+  --island-mint-hover-bg: var(--color-teal-100);
+  --island-mint-hover-border: var(--color-teal-300);
 
   /* 島嶼裝飾 */
   --island-sand: #fffaf0;
-  --island-sky: #edf8ff;
-  --island-title: #246b75;
+  --island-sky: var(--color-sky-50);
+  --island-sky-bright: var(--color-sky-500);
+  --island-title: var(--color-slate-800);
   --island-divider: var(--border);
   --island-highlight: var(--primary);
 }

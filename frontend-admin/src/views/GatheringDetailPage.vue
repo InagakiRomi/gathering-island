@@ -13,7 +13,7 @@ import {
 import { UsersHooks } from '@/api/users'
 import ActionButton from '@/components/common/ActionButton.vue'
 import AlertDialog from '@/components/common/AlertDialog.vue'
-import CardSectionTitle from '@/components/common/CardSectionTitle.vue'
+import SectionCard from '@/components/common/SectionCard.vue'
 import DangerActionPanel from '@/components/common/DangerActionPanel.vue'
 import EditDialog from '@/components/common/EditDialog.vue'
 import GatheringStatusBadge from '@/components/common/GatheringStatusBadge.vue'
@@ -558,7 +558,7 @@ function submitGatheringAction() {
 
           <!-- 標題區 -->
           <section>
-            <CardSectionTitle title="活動詳細" subtitle="查看單一活動資訊與目前狀態" />
+            <SectionCard title="活動詳細" subtitle="查看單一活動資訊與目前狀態" />
           </section>
 
           <!-- 載入中 -->
