@@ -15,7 +15,7 @@ NestJS 後端 REST API 與 Vue 3
 
 ## 專案連結
 
-- [管理後台 Demo](https://inagakiromi.github.io/gathering-island-admin/)
+- [管理後台Demo](https://inagakiromi.github.io/gathering-island/)
 - [Swagger API 文件](https://gathering-island.onrender.com/api)
 
 ## 測試帳號
