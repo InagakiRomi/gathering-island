@@ -1,51 +1,39 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Badge, type BadgeVariants } from '@/components/ui/badge'
-import { GATHERING_STATUS_TEXT_MAP } from '@/types/gatherings.types'
-
-/** 活動狀態型別 */
-type GatheringStatus = keyof typeof GATHERING_STATUS_TEXT_MAP
+import { Badge } from '@/components/ui/badge'
+import { GATHERING_STATUS_TEXT_MAP, type GatheringStatus } from '@/types/gatherings.types'
 
 const props = defineProps<{
-  status?: unknown
+  status?: GatheringStatus
 }>()
-
-/** 活動狀態 Badge 樣式 */
-const GATHERING_STATUS_BADGE_MAP: Record<GatheringStatus, BadgeVariants['variant']> = {
-  OPEN: 'default',
-  UPCOMING: 'secondary',
-  CLOSED: 'destructive',
-}
 
 /** 活動狀態 Badge 配色 */
 const STATUS_BADGE_CLASS_MAP: Record<GatheringStatus, string> = {
-  OPEN: 'border-cyan-300 bg-cyan-500 text-white [a&]:hover:bg-cyan-600',
-  UPCOMING: 'border-amber-300 bg-amber-100 text-amber-700 [a&]:hover:bg-amber-200',
-  CLOSED: 'border-slate-300 bg-slate-500 text-white [a&]:hover:bg-slate-600',
+  OPEN: 'border-island-ocean-border-strong bg-island-ocean text-primary-foreground',
+  UPCOMING: 'border-island-mint-border bg-island-mint-bg text-island-mint',
+  CLOSED: 'border-border bg-muted text-muted-foreground',
 }
 
 /** 活動狀態顯示資料 */
 const statusDisplay = computed(() => {
-  const status = props.status as GatheringStatus
+  const status = props.status
 
-  if (!Object.prototype.hasOwnProperty.call(GATHERING_STATUS_TEXT_MAP, status)) {
+  if (!status || !Object.prototype.hasOwnProperty.call(GATHERING_STATUS_TEXT_MAP, status)) {
     return {
       text: '-',
-      variant: 'destructive' as const,
-      class: '',
+      class: 'border-border bg-muted text-muted-foreground',
     }
   }
 
   return {
     text: GATHERING_STATUS_TEXT_MAP[status],
-    variant: GATHERING_STATUS_BADGE_MAP[status],
     class: STATUS_BADGE_CLASS_MAP[status],
   }
 })
 </script>
 
 <template>
-  <Badge :variant="statusDisplay.variant" :class="statusDisplay.class">
+  <Badge variant="outline" :class="statusDisplay.class">
     {{ statusDisplay.text }}
   </Badge>
 </template>

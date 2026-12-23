@@ -25,6 +25,10 @@ withDefaults(
   },
 )
 
+defineSlots<{
+  leading?: () => unknown
+}>()
+
 const emit = defineEmits<{
   (event: 'click', value: MouseEvent): void
 }>()
@@ -60,7 +64,7 @@ const buttonStyles = {
   dangerLight: {
     variant: 'outline',
     class:
-      'bg-card border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive',
+      'bg-card border-destructive-border text-destructive hover:bg-destructive-hover-bg hover:border-destructive-hover-border hover:text-destructive',
   },
 } as const
 </script>
@@ -73,6 +77,7 @@ const buttonStyles = {
     :disabled="disabled"
     @click="emit('click', $event)"
   >
+    <slot name="leading" />
     {{ label }}
   </Button>
 </template>

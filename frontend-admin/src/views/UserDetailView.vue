@@ -12,8 +12,8 @@ import type { GatheringResponseDto, UserResponseDto } from '@/api/generated/type
 import AppButton from '@/components/common/button/AppButton.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import GatheringStatusBadge from '@/components/common/GatheringStatusBadge.vue'
-import NotebookInfoCard from '@/components/common/NotebookInfoCard.vue'
-import SingleInfoCard from '@/components/common/SingleInfoCard.vue'
+import NotebookInfoCard from '@/components/common/InfoCard/NotebookInfoCard.vue'
+import SingleInfoCard from '@/components/common/InfoCard/SingleInfoCard.vue'
 import ExpandableTableCard from '@/components/common/table/ExpandableTableCard.vue'
 import { Badge } from '@/components/ui/badge'
 
@@ -65,7 +65,11 @@ const profileItems = computed(() =>
 const columns = [
   { key: 'id', label: 'ID' },
   { key: 'title', label: '聚會名稱', cellClass: 'max-w-55 truncate text-left!' },
-  { key: 'type', label: '類型', format: (row: GatheringResponseDto) => GATHERING_TYPE_TEXT_MAP[row.type] },
+  {
+    key: 'type',
+    label: '類型',
+    format: (row: GatheringResponseDto) => GATHERING_TYPE_TEXT_MAP[row.type],
+  },
   { key: 'status', label: '狀態' },
   { key: 'actions', label: '操作' },
 ] satisfies {
@@ -172,7 +176,8 @@ async function handlePageChange(nextPage: number) {
     nextPage === page.value ||
     nextPage < 1 ||
     nextPage > totalPages.value
-  ) return
+  )
+    return
 
   await loadGatherings(id, activeSignal, nextPage)
 }
@@ -216,14 +221,13 @@ watch(
 </script>
 
 <template>
-  <SectionCard title="會員詳細" subtitle="查看會員資料與建立的聚會">
-    <template #actions>
-      <AppButton label="返回會員列表" @click="router.push({ name: 'users' })" />
-    </template>
-
-    <div v-if="userId === null" class="py-6 text-center text-muted-foreground">
-      會員 ID 無效
-    </div>
+  <SectionCard
+    title="會員詳細"
+    subtitle="查看會員資料與建立的聚會"
+    :show-back-button="true"
+    @back="router.push({ name: 'users' })"
+  >
+    <div v-if="userId === null" class="py-6 text-center text-muted-foreground">會員 ID 無效</div>
     <div v-else-if="loading" class="py-6 text-center text-muted-foreground">載入中...</div>
     <div v-else-if="user" class="space-y-6">
       <!-- 會員資料 -->
@@ -267,7 +271,6 @@ watch(
             v-else-if="column.key === 'actions'"
             label="詳細資料"
             color="cyanLight"
-            size="sm"
             @click="handleGatheringDetail(row.id)"
           />
           <template v-else>{{ value }}</template>

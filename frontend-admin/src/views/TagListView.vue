@@ -223,7 +223,6 @@ onMounted(async () => {
     <template #cell="{ row: tag, column, value }">
       <AppButton
         v-if="column.key === 'actions'"
-        size="sm"
         color="dangerLight"
         label="刪除"
         :disabled="loading || deleting"

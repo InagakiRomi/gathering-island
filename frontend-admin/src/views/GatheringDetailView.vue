@@ -13,8 +13,8 @@ import type { GatheringResponseDto, UserResponseDto } from '@/api/generated/type
 import AppButton from '@/components/common/button/AppButton.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import GatheringStatusBadge from '@/components/common/GatheringStatusBadge.vue'
-import NotebookInfoCard from '@/components/common/NotebookInfoCard.vue'
-import SingleInfoCard from '@/components/common/SingleInfoCard.vue'
+import NotebookInfoCard from '@/components/common/InfoCard/NotebookInfoCard.vue'
+import SingleInfoCard from '@/components/common/InfoCard/SingleInfoCard.vue'
 import ExpandableTableCard from '@/components/common/table/ExpandableTableCard.vue'
 import { Badge } from '@/components/ui/badge'
 
@@ -183,10 +183,7 @@ async function loadGathering(id: number, signal: AbortSignal) {
     loading.value = false
 
     // 詳細資料取得成功後，同時載入建立者與報名會員
-    await Promise.all([
-      loadCreator(data.userId, signal),
-      loadParticipants(id, signal),
-    ])
+    await Promise.all([loadCreator(data.userId, signal), loadParticipants(id, signal)])
   } catch (error) {
     if (signal.aborted || isGlobalErrorHandled(error)) return
 
@@ -207,7 +204,8 @@ function handlePageChange(nextPage: number) {
     nextPage === page.value ||
     nextPage < 1 ||
     nextPage > totalPages.value
-  ) return
+  )
+    return
 
   page.value = nextPage
 }
@@ -248,11 +246,12 @@ watch(
 </script>
 
 <template>
-  <SectionCard title="聚會詳細" subtitle="查看聚會資訊與報名會員">
-    <template #actions>
-      <AppButton label="返回聚會列表" @click="router.push({ name: 'gatherings' })" />
-    </template>
-
+  <SectionCard
+    title="聚會詳細"
+    subtitle="查看聚會資訊與報名會員"
+    :show-back-button="true"
+    @back="router.push({ name: 'gatherings' })"
+  >
     <div v-if="gatheringId === null" class="py-6 text-center text-muted-foreground">
       聚會 ID 無效
     </div>
@@ -293,27 +292,31 @@ watch(
         }}</SingleInfoCard>
       </section>
 
-      <!-- 建立者與時間資訊 -->
+      <!-- 聚會建立者與時間資訊 -->
       <section class="grid gap-4 lg:grid-cols-2">
-        <div
-          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-island-ocean-border bg-island-ocean-bg/40 p-4 sm:p-5 lg:col-span-2"
+        <!-- 可點擊的聚會建立者 -->
+        <button
+          type="button"
+          class="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-island-ocean-border bg-island-ocean-bg/40 p-4 text-left transition-colors duration-200 hover:border-island-ocean-hover-border hover:bg-island-ocean-hover-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer sm:p-5 lg:col-span-2"
+          @click="handleUserDetail(gathering.userId)"
         >
-          <div class="min-w-0 space-y-1">
-            <p class="text-sm text-muted-foreground">聚會建立者 · ID {{ gathering.userId }}</p>
-            <p class="text-lg font-semibold">
+          <span class="flex min-w-0 flex-col gap-1">
+            <span class="text-sm text-muted-foreground">
+              聚會建立者 · ID {{ gathering.userId }}
+            </span>
+
+            <span class="text-lg font-semibold">
               {{ creatorLoading ? '載入中...' : creator?.displayName || '無法取得建立者名稱' }}
-            </p>
-            <p v-if="creator" class="wrap-break-word text-sm text-muted-foreground">
+            </span>
+
+            <span v-if="creator" class="wrap-break-word text-sm text-muted-foreground">
               {{ creator.email }}
-            </p>
-          </div>
-          <AppButton
-            label="會員詳細"
-            color="cyanLight"
-            @click="handleUserDetail(gathering.userId)"
-          />
-        </div>
+            </span>
+          </span>
+        </button>
+
         <NotebookInfoCard title="時間資訊" description="聚會與報名時間" :items="scheduleItems" />
+
         <NotebookInfoCard title="系統資訊" description="建立與最後更新時間" :items="systemItems" />
       </section>
 
@@ -338,7 +341,6 @@ watch(
             v-if="column.key === 'actions'"
             label="詳細資料"
             color="cyanLight"
-            size="sm"
             @click="handleUserDetail(row.id)"
           />
           <template v-else>{{ value }}</template>

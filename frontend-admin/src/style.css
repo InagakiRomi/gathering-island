@@ -66,6 +66,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
 
   /* 島嶼海洋藍 */
   --color-island-ocean: var(--color-cyan-500);
@@ -155,6 +159,10 @@
   --chart-3: #89dce8;
   --chart-4: #76b6e5;
   --chart-5: #b6dfa0;
+  --chart-6: var(--color-violet-400);
+  --chart-7: var(--color-amber-400);
+  --chart-8: var(--color-rose-400);
+  --chart-9: var(--color-slate-400);
 }
 
 /* 全域基礎樣式 */

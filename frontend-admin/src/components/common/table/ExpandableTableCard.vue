@@ -44,8 +44,9 @@ defineSlots<{
   cell?: (props: { row: T; column: { key: string }; value: unknown }) => unknown
 }>()
 
-/** 展開狀態與預覽資料（rows 為目前頁面的資料） */
+/** 展開狀態與預覽資料 */
 const expanded = ref(false)
+
 const visibleRows = computed(() =>
   expanded.value ? props.rows : props.rows.slice(0, props.previewLimit),
 )
@@ -53,8 +54,12 @@ const visibleRows = computed(() =>
 /** 展開或收起，收起時回到第一頁 */
 function handleToggle() {
   if (props.loading) return
+
   expanded.value = !expanded.value
-  if (!expanded.value && props.page !== 1) emit('go-page', 1)
+
+  if (!expanded.value && props.page !== 1) {
+    emit('go-page', 1)
+  }
 }
 
 /** 切換頁碼 */
@@ -66,21 +71,27 @@ function handlePageChange(nextPage: number) {
     !Number.isInteger(nextPage) ||
     nextPage < 1 ||
     nextPage > props.totalPages
-  ) return
+  ) {
+    return
+  }
 
   emit('go-page', nextPage)
 }
 </script>
 
 <template>
-  <section class="space-y-4 rounded-xl border border-island-ocean-border p-4 sm:p-5">
+  <section class="space-y-4 rounded-xl border border-island-ocean-border bg-card p-4 sm:p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="space-y-1">
-        <h3 class="text-lg font-semibold">{{ title }}</h3>
+        <h3 class="text-lg font-semibold text-island-title">
+          {{ title }}
+        </h3>
+
         <p class="text-sm text-muted-foreground">
           {{ totalText ?? (loading ? '載入中...' : failed ? '查詢失敗' : `共 ${total} 筆資料`) }}
         </p>
       </div>
+
       <AppButton
         v-if="expanded || (!failed && total > previewLimit)"
         :label="expanded ? `收起${title}` : `查看全部${title}`"
@@ -93,7 +104,8 @@ function handlePageChange(nextPage: number) {
     <div v-if="failed && !loading" class="py-4 text-center text-muted-foreground">
       {{ failedText }}
     </div>
-    <div v-else class="overflow-hidden rounded-lg border">
+
+    <div v-else class="overflow-hidden rounded-lg border border-border bg-card">
       <TableDataGrid
         :columns="columns"
         :rows="visibleRows"
@@ -106,6 +118,7 @@ function handlePageChange(nextPage: number) {
           </slot>
         </template>
       </TableDataGrid>
+
       <TablePaginationBar
         v-if="expanded"
         :page="page"

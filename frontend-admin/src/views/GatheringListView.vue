@@ -253,7 +253,10 @@ async function loadGatherings(targetPage = page.value, conditions = searchFilter
     if (isGlobalErrorHandled(error)) return
 
     // 處理後端查詢參數錯誤
-    if (axios.isAxiosError<{ message?: string | string[] }>(error) && error.response?.status === 400) {
+    if (
+      axios.isAxiosError<{ message?: string | string[] }>(error) &&
+      error.response?.status === 400
+    ) {
       const message = error.response.data?.message
 
       showError(
@@ -366,7 +369,6 @@ onMounted(async () => {
         v-else-if="column.key === 'actions'"
         label="詳細資料"
         color="cyanLight"
-        size="sm"
         @click="handleGatheringDetail(gathering.id)"
       />
 

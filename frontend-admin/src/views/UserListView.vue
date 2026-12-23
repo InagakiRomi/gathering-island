@@ -164,7 +164,6 @@ onMounted(async () => {
         v-if="column.key === 'actions'"
         label="詳細資料"
         color="cyanLight"
-        size="sm"
         @click="handleUserDetail(user.id)"
       />
 
