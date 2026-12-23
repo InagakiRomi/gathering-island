@@ -1,0 +1,1 @@
+import{d as t,o,a as r,q as n,e as c,s as l,v as p}from"./index-CFR_xONZ.js";const i=t({__name:"CardDescription",props:{class:{}},setup(s){const e=s;return(a,d)=>(o(),r("p",{"data-slot":"card-description",class:n(c(l)("text-muted-foreground text-sm",e.class))},[p(a.$slots,"default")],2))}});export{i as _};

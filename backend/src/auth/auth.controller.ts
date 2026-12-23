@@ -1,5 +1,12 @@
 import { Body, Controller, Post, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiNoContentResponse,
+} from '@nestjs/swagger';
 
 import { AuthService } from './auth.service.js';
 import { RegisterRequestDto } from './dto/register-request.dto.js';
@@ -14,6 +21,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: '註冊' })
+  @ApiCreatedResponse({ type: AuthResponseDto })
   register(@Body() dto: RegisterRequestDto): Promise<AuthResponseDto> {
     return this.authService.register(dto);
   }
@@ -21,6 +29,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '登入' })
+  @ApiOkResponse({ type: AuthResponseDto })
   @ApiBody({
     type: LoginRequestDto,
     examples: {
@@ -47,6 +56,7 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '更新Token' })
+  @ApiOkResponse({ type: AuthResponseDto })
   refresh(@Body() dto: RefreshTokenRequestDto): Promise<AuthResponseDto> {
     return this.authService.refresh(dto.refreshToken);
   }
@@ -54,6 +64,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: '登出' })
+  @ApiNoContentResponse()
   logout(@Body() dto: RefreshTokenRequestDto): Promise<void> {
     return this.authService.logout(dto.refreshToken);
   }

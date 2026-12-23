@@ -1,9 +1,13 @@
-# Gathering Island — Backend
+# Gathering Island
 
-聚會揪團與活動報名系統，讓使用者建立聚會、搜尋感興趣的活動、報名或取消報名，並透過活動分類與自訂標籤管理聚會資訊。後端以 REST API提供前端整合使用。
+Gathering
+Island（聚會島）是一個聚會揪團與活動報名系統，使用者可以建立聚會、搜尋感興趣的活動，依聚會類型、狀態及標籤篩選內容，並進行報名或取消報名。系統包含
+NestJS 後端 REST API 與 Vue 3
+管理後台，管理員可透過儀表板查看平台概況，並管理聚會、使用者及標籤。
 
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![NestJS](https://img.shields.io/badge/Framework-NestJS-E0234E?logo=nestjs)
 ![MikroORM](https://img.shields.io/badge/ORM-MikroORM-blue)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000)
@@ -11,153 +15,60 @@
 
 ## 專案連結
 
-- [Swagger API文件](https://gathering-island.onrender.com/api)
+- [管理後台 Demo](https://inagakiromi.github.io/gathering-island-admin/)
+- [Swagger API 文件](https://gathering-island.onrender.com/api)
 
 ## 測試帳號
 
-| 角色       | 帳號           | 密碼 |
-| ---------- | -------------- | ---- |
-| 系統管理員 | admin@test.com | 123  |
-| 一般成員   | romi@test.com  | 123  |
+| 角色       | 帳號             | 密碼 |
+| ---------- | ---------------- | ---- |
+| 系統管理員 | <admin@test.com> | 123  |
+| 一般會員   | <romi@test.com>  | 123  |
 
-## 專案功能
+## 主要功能
 
-| 功能         | 說明                                             |
-| ------------ | ------------------------------------------------ |
-| 會員驗證     | 會員註冊、登入、登出與 Token 更新                |
-| 會員管理     | 個人資料修改、指定會員查詢與管理員會員清單查詢   |
-| 聚會管理     | 聚會新增、修改、查詢與封存（軟刪除）             |
-| 聚會搜尋     | 關鍵字搜尋、分頁、排序與條件篩選                 |
-| 活動分類     | 依聚會類型、活動狀態與標籤篩選                   |
-| 聚會報名     | 報名聚會、取消報名與查詢報名使用者清單           |
-| 個人報名紀錄 | 查詢自己已報名的聚會                             |
-| 標籤管理     | 批次取得既有標籤或新增標籤，管理員查詢與刪除標籤 |
-| 系統健康檢查 | 提供健康檢查API，回傳系統健康狀態與檢查結果      |
+| 功能         | 說明                                                       |
+| ------------ | ---------------------------------------------------------- |
+| 會員驗證     | 會員註冊、登入、登出及 Access Token、Refresh Token 更新。  |
+| 會員管理     | 修改個人資料，管理員可查詢使用者清單及會員資料。           |
+| 聚會管理     | 建立、編輯、查詢及封存聚會；管理員可管理聚會狀態。         |
+| 聚會搜尋     | 依關鍵字搜尋，支援分頁、排序及條件篩選。                   |
+| 活動分類     | 依聚會類型、活動狀態及自訂標籤篩選聚會。                   |
+| 聚會報名     | 報名聚會、取消報名及查詢聚會參加者。                       |
+| 個人報名紀錄 | 查詢自己已報名的聚會。                                     |
+| 標籤管理     | 建立或取得標籤，管理員可查看標籤使用次數及刪除未使用標籤。 |
+| 管理員儀表板 | 查看聚會、使用者及標籤統計，並透過圖表掌握活動分布。       |
+| 系統健康檢查 | 提供健康檢查 API，回傳服務狀態及各項檢查結果。             |
 
-## 開發技術與套件
+## 開發技術
 
-| 類型           | 技術與套件                         |
-| -------------- | ---------------------------------- |
-| 開發語言       | TypeScript                         |
-| 執行環境       | Node.js                            |
-| 後端框架       | NestJS                             |
-| 身分驗證       | JWT、Access Token、Refresh Token   |
-| 資料存取       | MikroORM                           |
-| 資料庫         | SQLite                             |
-| 資料驗證與轉換 | class-validator、class-transformer |
-| API 文件       | OpenAPI 3.0、Swagger UI            |
-| 健康檢查       | NestJS Terminus                    |
+| 類型           | 技術與套件                                           |
+| -------------- | ---------------------------------------------------- |
+| 後端開發       | Node.js、TypeScript、NestJS                          |
+| 前端開發       | Vue 3、TypeScript、Vue Router、Pinia、Vite           |
+| 身分驗證與權限 | JWT、Access Token、Refresh Token、角色權限管理       |
+| ORM 與資料庫   | MikroORM、SQLite                                     |
+| API 設計與文件 | RESTful API、OpenAPI、Swagger UI                     |
+| 資料驗證       | class-validator、class-transformer、VeeValidate、Zod |
+| UI 介面        | Tailwind CSS、Reka UI、自訂元件                      |
+| 伺服器狀態管理 | TanStack Vue Query                                   |
+| 表格           | TanStack Vue Table                                   |
+| 圖表           | Chart.js、vue-chartjs                                |
+| 日期處理       | Day.js                                               |
+| 圖示套件       | Lucide Vue、Font Awesome                             |
+| API SDK 產生   | Hey API OpenAPI TypeScript                           |
+| 系統健康檢查   | NestJS Terminus                                      |
 
-## 系統設計
+## 系統架構
 
-- RESTful API
-- NestJS 模組化架構
-- JWT 身分驗證與 Token 更新機制
-- 角色與權限管理
-- ORM 資料存取
-- DTO 請求資料驗證與轉換
-- 分頁、排序、關鍵字搜尋與條件篩選
-- 聚會封存（Soft Delete）
-- 批次標籤查詢與新增
-- 系統健康檢查（Health Check）
+| 系統部分   | 技術                     | 負責內容                                                    |
+| ---------- | ------------------------ | ----------------------------------------------------------- |
+| 後端 API   | NestJS、MikroORM、SQLite | 會員驗證、聚會與報名資料、標籤管理、權限驗證及健康檢查。    |
+| 管理後台   | Vue 3、TypeScript、Vite  | 管理員登入、儀表板、聚會管理、使用者管理及標籤管理。        |
+| 前後端通訊 | RESTful API、JWT         | 透過 HTTP API 傳遞資料，使用 JWT 驗證使用者身分及操作權限。 |
 
-## 使用者角色
+## 專案後台畫面
 
-| 角色       | 說明                                         |
-| ---------- | -------------------------------------------- |
-| 系統管理員 | 管理員專用的會員清單、標籤清單查詢及標籤刪除 |
-| 一般會員   | 個人資料修改、聚會管理、活動搜尋及聚會報名   |
-
-## API 一覽
-
-### 會員驗證（Auth）
-
-| Method | Endpoint         | 說明      |
-| ------ | ---------------- | --------- |
-| POST   | `/auth/register` | 註冊      |
-| POST   | `/auth/login`    | 登入      |
-| POST   | `/auth/refresh`  | 更新Token |
-| POST   | `/auth/logout`   | 登出      |
-
-### 會員管理（Users）
-
-| Method | Endpoint        | 說明                     |
-| ------ | --------------- | ------------------------ |
-| GET    | `/users`        | 取得使用者清單（管理員） |
-| GET    | `/users/detail` | 查詢指定使用者資料       |
-| PATCH  | `/users/me`     | 修改個人資料             |
-
-### 聚會管理（Gatherings）
-
-| Method | Endpoint           | 說明               |
-| ------ | ------------------ | ------------------ |
-| GET    | `/gatherings`      | 取得聚會清單       |
-| POST   | `/gatherings`      | 新增聚會           |
-| GET    | `/gatherings/{id}` | 依ID取得聚會資料   |
-| PATCH  | `/gatherings/{id}` | 修改聚會           |
-| DELETE | `/gatherings/{id}` | 封存聚會（軟刪除） |
-
-### 聚會報名（Gatherings Participants）
-
-| Method | Endpoint                              | 說明                     |
-| ------ | ------------------------------------- | ------------------------ |
-| GET    | `/gatherings-participants`            | 取得自己已報名的聚會清單 |
-| GET    | `/gatherings-participants/{id}`       | 取得聚會報名使用者清單   |
-| POST   | `/gatherings-participants/{id}/join`  | 報名聚會                 |
-| DELETE | `/gatherings-participants/{id}/leave` | 取消報名聚會             |
-
-### 標籤管理（Tags）
-
-| Method | Endpoint     | 說明                       |
-| ------ | ------------ | -------------------------- |
-| GET    | `/tags`      | 取得標籤清單（管理員）     |
-| POST   | `/tags`      | 批次取得既有標籤或新增標籤 |
-| DELETE | `/tags/{id}` | 刪除標籤（管理員）         |
-
-### 系統健康檢查（Health）
-
-| Method | Endpoint  | 說明                       |
-| ------ | --------- | -------------------------- |
-| GET    | `/health` | 取得系統健康狀態（免驗證） |
-
-健康檢查不需JWT，回傳JSON格式的整體狀態（`status`）及各項檢查結果（`details`），可供部署平台或監控服務使用。
-
-| HTTP Status | status                   | 說明           |
-| ----------- | ------------------------ | -------------- |
-| 200         | `ok`、`degraded`         | 健康檢查成功   |
-| 503         | `error`、`shutting_down` | 健康檢查未成功 |
-
-## 聚會查詢條件
-
-聚會清單與個人報名清單均支援以下查詢參數：
-
-| 參數         | 說明                         |
-| ------------ | ---------------------------- |
-| `page`       | 頁碼，預設為 1               |
-| `limit`      | 每頁筆數，預設為 20          |
-| `sortBy`     | 排序欄位，預設為 `id`        |
-| `sortOrder`  | 排序方向，支援 `ASC`、`DESC` |
-| `search`     | 關鍵字搜尋                   |
-| `userId`     | 依使用者 ID 篩選             |
-| `status`     | 依聚會狀態篩選               |
-| `type`       | 依聚會類型篩選               |
-| `isArchived` | 依封存狀態篩選               |
-| `tag`        | 依標籤篩選                   |
-
-## 專案啟動
-
-環境需求：
-
-- Node.js
-- SQLite
-
-啟動前請依專案設定完成資料庫及JWT相關環境變數設定，並依 `package.json` 中的 scripts 安裝相依套件及啟動服務。
-
-## API 文件
-
-- API Version：v1.0
-- API 數量：20
-- API 規格：OpenAPI 3.0
-- 身分驗證：JWT Bearer Token（公開API不需驗證）
-
-詳細請求參數、回傳格式及API測試請參考專案的Swagger UI。
+<img width="800" align="top" src="https://github.com/user-attachments/assets/e85a77c3-7110-4094-8a79-afa87f763fc9" /><br><br>
+<img width="800" align="top"  src="https://github.com/user-attachments/assets/711beb45-63c0-449b-89a5-5caf10841146" /><br><br>
+<img width="800" align="top"  src="https://github.com/user-attachments/assets/cd1b452a-cc90-4fa6-8f30-bd9806cd9743" />

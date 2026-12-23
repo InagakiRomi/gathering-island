@@ -1,0 +1,181 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind 主題設定 */
+@theme inline {
+  /* 字體 */
+  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-heading: var(--font-sans);
+  --text-xs: 1rem;
+  --text-sm: 1rem;
+
+  /* 背景與文字 */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-placeholder: var(--color-slate-400);
+
+  /* 卡片與彈出視窗 */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* 主要與次要顏色 */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--color-teal-700);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* 輔助與互動顏色 */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* 錯誤與危險操作 */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-bg: #fff2f5;
+  --color-destructive-border: #f5cdd8;
+  --color-destructive-hover-bg: #ffe5ec;
+  --color-destructive-hover-border: #efa8bb;
+
+  /* 邊框與輸入框 */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* 側邊欄 */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 圖表 */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
+
+  /* 島嶼海洋藍 */
+  --color-island-ocean: var(--color-cyan-500);
+  --color-island-ocean-bright: var(--color-cyan-400);
+  --color-island-ocean-bg: var(--color-cyan-50);
+  --color-island-ocean-border: var(--color-cyan-100);
+  --color-island-ocean-border-strong: var(--color-cyan-200);
+  --color-island-ocean-hover-bg: var(--color-cyan-100);
+  --color-island-ocean-hover-border: var(--color-cyan-300);
+  --color-island-ocean-stripe: var(--color-cyan-100);
+
+  /* 島嶼薄荷綠 */
+  --color-island-mint: var(--color-teal-700);
+  --color-island-mint-bright: var(--color-teal-500);
+  --color-island-mint-strong: var(--color-teal-900);
+  --color-island-mint-bg: var(--color-teal-50);
+  --color-island-mint-border: var(--color-teal-200);
+  --color-island-mint-hover-bg: var(--color-teal-100);
+  --color-island-mint-hover-border: var(--color-teal-300);
+
+  /* 島嶼裝飾 */
+  --color-island-sand: #fffaf0;
+  --color-island-sky: var(--color-sky-50);
+  --color-island-sky-bright: var(--color-sky-500);
+  --color-island-title: var(--color-slate-800);
+  --color-island-divider: var(--border);
+  --color-island-highlight: var(--primary);
+
+  /* 圓角 */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* shadcn-vue 主題變數 */
+:root {
+  --radius: 0.75rem;
+
+  /* 背景與文字 */
+  --background: #f4fcfa;
+  --foreground: var(--color-slate-700);
+
+  /* 卡片與彈出視窗 */
+  --card: var(--color-white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  /* 主要與次要顏色 */
+  --primary: var(--color-teal-600);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-teal-50);
+  --secondary-foreground: var(--color-teal-700);
+
+  /* 輔助與互動顏色 */
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --accent: var(--color-teal-50);
+  --accent-foreground: var(--color-teal-800);
+
+  /* 錯誤與危險操作 */
+  --destructive: #cc3f60;
+  --destructive-foreground: var(--color-white);
+
+  /* 邊框與輸入框 */
+  --border: var(--color-teal-100);
+  --input: var(--color-teal-200);
+  --ring: var(--color-teal-500);
+
+  /* 側邊欄 */
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #edf9fc;
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* 圖表 */
+  --chart-1: #42b5c5;
+  --chart-2: #6bcfa6;
+  --chart-3: #89dce8;
+  --chart-4: #76b6e5;
+  --chart-5: #b6dfa0;
+  --chart-6: var(--color-violet-400);
+  --chart-7: var(--color-amber-400);
+  --chart-8: var(--color-rose-400);
+  --chart-9: var(--color-slate-400);
+}
+
+/* 全域基礎樣式 */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply min-h-screen bg-background text-foreground font-sans antialiased;
+  }
+}

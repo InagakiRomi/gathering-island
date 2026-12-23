@@ -3,6 +3,7 @@ import { IsEmail, IsString, Matches, MaxLength } from 'class-validator';
 
 export class LoginRequestDto {
   // 電子郵件
+  @ApiProperty()
   @IsEmail()
   @MaxLength(254)
   email!: string;
