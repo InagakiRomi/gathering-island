@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { CircleUserRound, LoaderCircle, LogIn } from 'lucide-vue-next'
+import { LoaderCircle, LogIn } from 'lucide-vue-next'
 import axios from 'axios'
 
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 
+import logo from '@/assets/images/logo.png'
 import { authControllerLogin } from '@/api/generated/sdk.gen'
 import { useAuthStore } from '@/stores/authStore'
 import { useErrorDialog, isGlobalErrorHandled } from '@/composables/useErrorDialog'
@@ -72,11 +73,12 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div class="flex w-full flex-1 items-center justify-center px-6 py-12">
+  <div class="flex w-full flex-1 flex-col items-center justify-center gap-8 px-6 py-12">
+    <!-- Logo -->
+    <img :src="logo" alt="聚會島 Logo" class="h-auto w-80 max-w-full object-contain" />
+
     <Card class="mx-auto w-full max-w-lg gap-8 p-8 md:p-12">
       <CardHeader class="flex flex-col items-center gap-4 p-0">
-        <CircleUserRound class="size-16 text-primary" />
-
         <CardTitle class="text-2xl font-semibold"> 管理員登入 </CardTitle>
       </CardHeader>
 
