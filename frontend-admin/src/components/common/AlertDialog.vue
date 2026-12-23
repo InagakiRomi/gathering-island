@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AlertDialogAction, AlertDialogCancel } from 'reka-ui'
+import { AlertDialogCancel } from 'reka-ui'
 
 import {
   AlertDialog,
@@ -112,14 +112,13 @@ const showConfirm = computed(() => props.showConfirm ?? props.variant === 'confi
           />
         </AlertDialogCancel>
 
-        <AlertDialogAction v-if="showConfirm" as-child>
-          <AppButton
-            :label="props.confirmText"
-            :color="config.actionColor"
-            :disabled="props.confirmDisabled"
-            @click="emit('confirm')"
-          />
-        </AlertDialogAction>
+        <AppButton
+          v-if="showConfirm"
+          :label="props.confirmText"
+          :color="config.actionColor"
+          :disabled="props.confirmDisabled"
+          @click="emit('confirm')"
+        />
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>

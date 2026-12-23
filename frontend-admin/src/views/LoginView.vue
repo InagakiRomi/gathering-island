@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { isAxiosError } from 'axios'
 import { CircleUserRound, LoaderCircle, LogIn } from 'lucide-vue-next'
+import axios from 'axios'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,21 +11,15 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 
 import { authControllerLogin } from '@/api/generated/sdk.gen'
 import { useAuthStore } from '@/stores/authStore'
-import { useErrorDialog } from '@/composables/useErrorDialog'
+import { useErrorDialog, isGlobalErrorHandled } from '@/composables/useErrorDialog'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const { errorVisible, errorMessage } = useErrorDialog()
+const { showError } = useErrorDialog()
 
 const email = ref('')
 const password = ref('')
 const submitting = ref(false)
-
-/** 顯示錯誤訊息 */
-function showError(message: string) {
-  errorMessage.value = message
-  errorVisible.value = true
-}
 
 /** 使用者登入 */
 async function handleLogin() {
@@ -46,7 +40,7 @@ async function handleLogin() {
 
     if (router.currentRoute.value !== currentRoute) return
 
-    // 確認 Access Token 與 Refresh Token
+    // 確認 Token
     if (!data?.accessToken || !data?.refreshToken) {
       showError('登入失敗，請稍後再試')
       return
@@ -62,12 +56,15 @@ async function handleLogin() {
   } catch (error) {
     if (router.currentRoute.value !== currentRoute) return
 
-    if (isAxiosError(error) && error.response?.status === 401) {
-      showError('帳號或密碼錯誤')
-      return
-    }
+    // 已由 API Interceptor 處理的錯誤，不重複顯示
+    if (isGlobalErrorHandled(error)) return
 
-    showError('登入失敗，請稍後再試')
+    // 處理登入錯誤
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      showError('帳號或密碼錯誤')
+    } else {
+      showError('登入失敗，請稍後再試')
+    }
   } finally {
     submitting.value = false
   }

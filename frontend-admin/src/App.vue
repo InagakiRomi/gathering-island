@@ -14,14 +14,11 @@ const backendReady = ref(false)
 const { errorVisible, errorMessage } = useErrorDialog()
 
 let retryTimer: number | undefined
-let checking = false
 let disposed = false
 
 /** 檢查後端健康狀態，失敗時自動重試 */
 async function checkBackend() {
-  if (checking || disposed) return
-
-  checking = true
+  if (disposed) return
 
   try {
     const { data } = await healthControllerCheck({
@@ -38,21 +35,12 @@ async function checkBackend() {
   } catch {
     if (disposed) return
 
-    backendReady.value = false
-    errorVisible.value = false
-
-    retryTimer = window.setTimeout(() => {
-      void checkBackend()
-    }, 5000)
-  } finally {
-    checking = false
+    retryTimer = window.setTimeout(checkBackend, 5000)
   }
 }
 
 /** 進入網站時喚醒後端 */
-onMounted(() => {
-  void checkBackend()
-})
+onMounted(checkBackend)
 
 /** 離開頁面時停止重試 */
 onUnmounted(() => {
@@ -72,8 +60,8 @@ onUnmounted(() => {
   </div>
 
   <!-- 網站主要版型 -->
-
   <div
+    v-else
     class="flex min-h-dvh flex-col bg-cover bg-center bg-no-repeat bg-fixed text-foreground"
     :style="{
       backgroundImage: `linear-gradient(#ffffff33, #ffffff33), url(${backgroundImage})`,

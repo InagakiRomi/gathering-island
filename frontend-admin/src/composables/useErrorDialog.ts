@@ -1,8 +1,12 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
+/** 共用錯誤視窗狀態 */
 const errorVisible = ref(false)
 const errorMessage = ref('')
+
+/** 已由全域處理的錯誤 */
+const handledErrors = new WeakSet<object>()
 
 /** 共用錯誤視窗 */
 export function useErrorDialog() {
@@ -19,7 +23,7 @@ export function useErrorDialog() {
   }
 }
 
-/** 判斷是否為全域錯誤 */
+/** 判斷是否屬於全域錯誤 */
 export function isGlobalError(error: unknown): boolean {
   if (!axios.isAxiosError(error)) return false
 
@@ -28,4 +32,16 @@ export function isGlobalError(error: unknown): boolean {
     error.code === 'ECONNABORTED' ||
     (error.response?.status ?? 0) >= 500
   )
+}
+
+/** 標記已由全域處理的錯誤 */
+export function markGlobalErrorHandled(error: unknown) {
+  if (typeof error === 'object' && error !== null) {
+    handledErrors.add(error)
+  }
+}
+
+/** 確認錯誤是否已由全域處理 */
+export function isGlobalErrorHandled(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && handledErrors.has(error)
 }

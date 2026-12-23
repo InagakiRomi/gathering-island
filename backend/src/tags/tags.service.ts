@@ -151,9 +151,6 @@ export class TagsService {
       rows.map((row) => [Number(row.tag_id), Number(row.usage_count)]),
     );
 
-    console.log('標籤 ID：', tagIds);
-    console.log('統計結果：', rows);
-
     // 組合回傳資料
     return tags.map((tag) => ({
       id: tag.id,

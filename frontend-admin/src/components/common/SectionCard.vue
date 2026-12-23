@@ -1,15 +1,69 @@
-<script setup lang="ts">
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+<script setup lang="ts" generic="T extends Record<string, unknown> = Record<string, unknown>">
+import type { HTMLAttributes } from 'vue'
+import { Card, CardDescription, CardTitle } from '@/components/ui/card'
+import TableDataGrid from '@/components/common/table/TableDataGrid.vue'
+import TableFilterControls from '@/components/common/table/TableFilterControls.vue'
+import type { TableFilterControl } from '@/components/common/table/TableFilterControls.vue'
+import TablePaginationBar from '@/components/common/table/TablePaginationBar.vue'
 
-/** 區塊標題與副標題 */
-defineProps<{
-  title: string
-  subtitle: string
+interface TableColumn {
+  key: string
+  label: string
+  class?: HTMLAttributes['class']
+  cellClass?: HTMLAttributes['class']
+  sortable?: boolean
+  format?: (row: T) => string | number
+}
+
+type SortOrder = 'ASC' | 'DESC'
+
+/** 區塊標題與共用表格設定 */
+withDefaults(
+  defineProps<{
+    title: string
+    subtitle: string
+    columns?: TableColumn[]
+    rows?: T[]
+    loading?: boolean
+    page?: number
+    total?: number
+    totalPages?: number
+    searchValue?: string
+    searchPlaceholder?: string
+    filters?: TableFilterControl[]
+    sortBy?: string
+    sortOrder?: SortOrder
+  }>(),
+  {
+    loading: false,
+    page: 1,
+    total: 0,
+    totalPages: 1,
+    filters: () => [],
+    sortBy: '',
+    sortOrder: 'ASC',
+  },
+)
+
+const emit = defineEmits<{
+  'update:searchValue': [value: string]
+  search: []
+  'update:filter': [payload: { key: string; value: string }]
+  'filter-change': []
+  'sort-change': [payload: { sortBy: string; sortOrder: SortOrder }]
+  'go-page': [page: number]
+}>()
+
+defineSlots<{
+  default?: () => unknown
+  actions?: () => unknown
+  row?: (props: { row: T }) => unknown
+  cell?: (props: { row: T; column: TableColumn; value: string | number }) => unknown
 }>()
 </script>
 
 <template>
-  <Card class="gap-4 p-4 sm:p-5">
+  <Card class="m-4 min-w-0 gap-4 bg-card p-4 sm:m-5 sm:p-5">
     <!-- 區塊標題卡 -->
     <div
       class="relative overflow-hidden rounded-lg border border-island-ocean-border bg-linear-to-r from-island-ocean-bg/80 via-island-sky/70 to-island-mint-bg/80 px-4 py-3.5 sm:px-5"
@@ -50,8 +104,34 @@ defineProps<{
     </div>
 
     <!-- 區塊主要內容 -->
-    <CardContent v-if="$slots.default" class="min-w-0 p-0">
-      <slot />
-    </CardContent>
+    <TableFilterControls
+      v-if="columns?.length"
+      :search-value="searchValue"
+      :search-placeholder="searchPlaceholder"
+      :filters="filters"
+      @update:search-value="emit('update:searchValue', $event)"
+      @update:filter="emit('update:filter', $event)"
+      @filter-change="emit('filter-change')"
+      @search="emit('search')"
+    >
+      <TableDataGrid
+        :columns="columns"
+        :rows="rows ?? []"
+        :is-loading="loading"
+        :sort-by="sortBy"
+        :sort-order="sortOrder"
+        @sort-change="emit('sort-change', $event)"
+      >
+        <template v-if="$slots.row" #row="scope"><slot name="row" v-bind="scope" /></template>
+        <template v-if="$slots.cell" #cell="scope"><slot name="cell" v-bind="scope" /></template>
+      </TableDataGrid>
+      <TablePaginationBar
+        :total="total"
+        :page="page"
+        :total-pages="totalPages"
+        @go-page="emit('go-page', $event)"
+      />
+    </TableFilterControls>
+    <div v-if="$slots.default" class="min-w-0"><slot /></div>
   </Card>
 </template>

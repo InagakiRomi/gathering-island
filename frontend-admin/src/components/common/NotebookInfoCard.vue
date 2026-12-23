@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { DisplayText } from '@/lib/displayText'
 
 /** 筆記本風格資訊卡項目 */
 interface NotebookInfoItem {
@@ -29,6 +28,7 @@ defineProps<{
       <CardTitle class="text-base">{{ title }}</CardTitle>
       <CardDescription class="text-base">{{ description }}</CardDescription>
     </CardHeader>
+
     <CardContent class="space-y-4 pt-0 pl-[1.2rem]">
       <!-- 每筆項目、底線樣式 -->
       <div
@@ -36,11 +36,14 @@ defineProps<{
         :key="`${item.label}-${index}`"
         class="bg-transparent px-4 py-3"
       >
-        <p class="text-sm font-medium tracking-wide text-muted-foreground">{{ item.label }}</p>
+        <p class="text-sm font-medium tracking-wide text-muted-foreground">
+          {{ item.label }}
+        </p>
+
         <p
           class="mt-1 border-b border-[rgb(14_165_233/0.4)] pb-[0.35rem] text-base font-semibold dark:border-[rgb(56_189_248/0.5)]"
         >
-          {{ DisplayText.getDisplayText(String(item.value ?? '')) }}
+          {{ item.value }}
         </p>
       </div>
     </CardContent>

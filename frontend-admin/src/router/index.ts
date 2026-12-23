@@ -30,7 +30,7 @@ const router = createRouter({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('@/views/DashboardPage.vue'),
+      component: () => import('@/views/DashboardView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -39,7 +39,7 @@ const router = createRouter({
     {
       path: '/gatherings',
       name: 'gatherings',
-      component: () => import('@/views/GatheringListPage.vue'),
+      component: () => import('@/views/GatheringListView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -48,7 +48,7 @@ const router = createRouter({
     {
       path: '/gatherings/:id',
       name: 'gathering-detail',
-      component: () => import('@/views/GatheringDetailPage.vue'),
+      component: () => import('@/views/GatheringDetailView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -57,7 +57,7 @@ const router = createRouter({
     {
       path: '/users',
       name: 'users',
-      component: () => import('@/views/UserListPage.vue'),
+      component: () => import('@/views/UserListView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -66,7 +66,7 @@ const router = createRouter({
     {
       path: '/users/:id',
       name: 'user-detail',
-      component: () => import('@/views/UserDetailPage.vue'),
+      component: () => import('@/views/UserDetailView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -75,7 +75,7 @@ const router = createRouter({
     {
       path: '/tags',
       name: 'tags',
-      component: () => import('@/views/TagListPage.vue'),
+      component: () => import('@/views/TagListView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -95,7 +95,7 @@ router.beforeEach((to) => {
 
   // 已登入，禁止進入訪客限定頁面
   if (guestOnly && auth.isLoggedIn) {
-    return { name: 'home' }
+    return { name: 'dashboard' }
   }
 
   // 尚未登入
